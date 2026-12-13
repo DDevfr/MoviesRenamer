@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NeutralLanguage>en</NeutralLanguage>
+    <PackageId>MoviesRenamer.Core</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>DDevfr</Authors>
+    <Description>Core logic library for MoviesRenamer</Description>
+    <NoWarn>$(NoWarn);NETSDK1206</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediaInfo.Wrapper.Core" Version="26.10.0" />
+    <PackageReference Include="MovieCollection.OpenMovieDatabase" Version="4.0.4" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <PackageReference Include="TMDbLib" Version="4.0.0" />
+  </ItemGroup>
+
+  <!-- Textes traduits : CoreTexts.resx (anglais, langue de repli) et CoreTexts.<langue>.resx. La classe CoreTexts est
+       générée dans obj/ à la compilation : aucun fichier Designer.cs à maintenir. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Localization/CoreTexts.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>MoviesRenamer.Core.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>CoreTexts</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)CoreTexts.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

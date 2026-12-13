@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- MediaInfo.Core.Native déclare une cible CreateMediaInfoCoreNativeSymlinks qui, après chaque build, crée des
+       liens libmediainfo.26.10.so → libmediainfo.so dans $(OutDir) et dans $(PublishDir). Ce dernier n'existe pas
+       pendant un build normal : avertissement MSB6003 dans chaque projet. Les liens ne servent pas : en
+       développement, libmediainfo.so est chargée depuis runtimes/linux-x64/native (les liens de bin/ pointent dans
+       le vide) et publish-linux.sh ne livre que libmediainfo.so. Directory.Build.targets étant importé après les
+       cibles des paquets NuGet, cette définition vide remplace celle du paquet. -->
+  <Target Name="CreateMediaInfoCoreNativeSymlinks" />
+
+</Project>

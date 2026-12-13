@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>O R G A N I Z A D O R   D E   P E L Í C U L A S</value>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>ABRIR</value>
+  </data>
+  <data name="OpenTip" xml:space="preserve">
+    <value>Abrir archivos de vídeo</value>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>BUSCAR</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>Buscar en TMDB u OMDb</value>
+  </data>
+  <data name="RenameButton" xml:space="preserve">
+    <value>RENOMBRAR</value>
+  </data>
+  <data name="RenameTip" xml:space="preserve">
+    <value>Renombrar el archivo en el disco</value>
+  </data>
+  <data name="ClearButton" xml:space="preserve">
+    <value>BORRAR</value>
+  </data>
+  <data name="ClearTip" xml:space="preserve">
+    <value>Borrar todo y empezar de nuevo</value>
+  </data>
+  <data name="SettingsButton" xml:space="preserve">
+    <value>AJUSTES</value>
+  </data>
+  <data name="SettingsTip" xml:space="preserve">
+    <value>Ajustes de la aplicación</value>
+  </data>
+  <data name="VersionButton" xml:space="preserve">
+    <value>VERSIÓN</value>
+  </data>
+  <data name="VersionTip" xml:space="preserve">
+    <value>Acerca de la aplicación</value>
+  </data>
+  <data name="OriginalFilesTitle" xml:space="preserve">
+    <value>ARCHIVOS ORIGINALES</value>
+  </data>
+  <data name="PinCheckBox" xml:space="preserve">
+    <value>Fijar</value>
+  </data>
+  <data name="PinTip" xml:space="preserve">
+    <value>Conservar la carpeta de este panel después de Borrar o de un nuevo Abrir</value>
+  </data>
+  <data name="MovieMatchTitle" xml:space="preserve">
+    <value>PELÍCULA ENCONTRADA</value>
+  </data>
+  <data name="MovieMatchToggleTip" xml:space="preserve">
+    <value>Contraer / expandir Película encontrada</value>
+  </data>
+  <data name="ChooseAnotherMovieButton" xml:space="preserve">
+    <value>Elegir otra película</value>
+  </data>
+  <data name="SplitterTip" xml:space="preserve">
+    <value>Arrastre para ampliar Película encontrada o Registro de actividad</value>
+  </data>
+  <data name="ActivityLogTitle" xml:space="preserve">
+    <value>REGISTRO DE ACTIVIDAD</value>
+  </data>
+  <data name="ActivityLogToggleTip" xml:space="preserve">
+    <value>Contraer / expandir Registro de actividad</value>
+  </data>
+  <data name="CopyButton" xml:space="preserve">
+    <value>COPIAR</value>
+  </data>
+  <data name="CopyTip" xml:space="preserve">
+    <value>Copiar el registro</value>
+  </data>
+  <data name="StatusNotFound" xml:space="preserve">
+    <value>✗ No encontrado</value>
+  </data>
+  <data name="StatusRenamed" xml:space="preserve">
+    <value>✓ Renombrado</value>
+  </data>
+  <data name="StatusPending" xml:space="preserve">
+    <value>○ Pendiente</value>
+  </data>
+  <data name="CurrentNameLabel" xml:space="preserve">
+    <value>Nombre actual en el disco:</value>
+  </data>
+  <data name="ProposedNameLabel" xml:space="preserve">
+    <value>Nuevo nombre propuesto:</value>
+  </data>
+  <data name="MoviesFoundCount" xml:space="preserve">
+    <value>{0} películas encontradas</value>
+  </data>
+  <data name="FileSize" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="ContextMenuCut" xml:space="preserve">
+    <value>Cortar</value>
+  </data>
+  <data name="ContextMenuCopy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="ContextMenuPaste" xml:space="preserve">
+    <value>Pegar</value>
+  </data>
+  <data name="SelectVideoFiles" xml:space="preserve">
+    <value>Seleccionar archivos de vídeo</value>
+  </data>
+  <data name="VideoFiles" xml:space="preserve">
+    <value>Archivos de vídeo</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>Todos los archivos</value>
+  </data>
+  <data name="SelectInitialDirectory" xml:space="preserve">
+    <value>Seleccionar la carpeta inicial</value>
+  </data>
+  <data name="LogPanelSizeReset" xml:space="preserve">
+    <value>Tamaño de los paneles Película encontrada / Registro de actividad restablecido</value>
+  </data>
+  <data name="LogApplicationStarted" xml:space="preserve">
+    <value>Aplicación iniciada</value>
+  </data>
+  <data name="LogTopLevelMissing" xml:space="preserve">
+    <value>Error: TopLevel no disponible</value>
+  </data>
+  <data name="LogOpeningFilePicker" xml:space="preserve">
+    <value>Abriendo el explorador de archivos...</value>
+  </data>
+  <data name="LogSelectionCancelled" xml:space="preserve">
+    <value>Selección cancelada</value>
+  </data>
+  <data name="LogOpenError" xml:space="preserve">
+    <value>Error al abrir los archivos: {0}</value>
+  </data>
+  <data name="LogFilesLoaded" xml:space="preserve">
+    <value>{0} archivo(s) cargado(s)</value>
+  </data>
+  <data name="LogNoValidDroppedFile" xml:space="preserve">
+    <value>Ningún archivo de vídeo válido en el elemento soltado</value>
+  </data>
+  <data name="LogFilesDropped" xml:space="preserve">
+    <value>Archivos añadidos al arrastrar y soltar...</value>
+  </data>
+  <data name="LogFoldersIgnored" xml:space="preserve">
+    <value>{0} carpeta(s) ignorada(s)</value>
+  </data>
+  <data name="LogUnsupportedFilesIgnored" xml:space="preserve">
+    <value>{0} archivo(s) no compatible(s) ignorado(s)</value>
+  </data>
+  <data name="LogNoFileInList" xml:space="preserve">
+    <value>Ningún archivo en la lista</value>
+  </data>
+  <data name="LogSearchError" xml:space="preserve">
+    <value>Error de búsqueda: {0}</value>
+  </data>
+  <data name="LogSearchFirst" xml:space="preserve">
+    <value>Haga primero una búsqueda</value>
+  </data>
+  <data name="LogRenaming" xml:space="preserve">
+    <value>Renombrando...</value>
+  </data>
+  <data name="LogRenamed" xml:space="preserve">
+    <value>Archivo renombrado correctamente</value>
+  </data>
+  <data name="LogRenameError" xml:space="preserve">
+    <value>Error al renombrar: {0}</value>
+  </data>
+  <data name="LogShowingSettings" xml:space="preserve">
+    <value>Mostrando los ajustes...</value>
+  </data>
+  <data name="LogSettingsError" xml:space="preserve">
+    <value>Error de los ajustes: {0}</value>
+  </data>
+  <data name="LogShowingVersion" xml:space="preserve">
+    <value>Mostrando la ventana Versión...</value>
+  </data>
+  <data name="LogVersionError" xml:space="preserve">
+    <value>Error de la ventana Versión: {0}</value>
+  </data>
+  <data name="SettingsWindowTitle" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="InterfaceLanguageLabel" xml:space="preserve">
+    <value>IDIOMA DE LA INTERFAZ</value>
+  </data>
+  <data name="InterfaceLanguageAuto" xml:space="preserve">
+    <value>Automático (idioma del sistema)</value>
+  </data>
+  <data name="InterfaceLanguageHelp" xml:space="preserve">
+    <value>Idioma de las ventanas, los mensajes y el registro. «Automático» sigue el idioma del sistema, o el inglés si no está disponible. El cambio se aplica al guardar. No afecta a los archivos renombrados: los idiomas de audio siguen en francés en sus nombres.</value>
+  </data>
+  <data name="DataSourceLabel" xml:space="preserve">
+    <value>FUENTE DE DATOS</value>
+  </data>
+  <data name="DataSourceHelp" xml:space="preserve">
+    <value>Elija la fuente de metadatos: TMDB (The Movie Database) u OMDb (Open Movie Database, datos de IMDB). Cada fuente necesita su propia clave API.</value>
+  </data>
+  <data name="TitleLanguageLabel" xml:space="preserve">
+    <value>IDIOMA DE LOS TÍTULOS</value>
+  </data>
+  <data name="TitleLanguageHelp" xml:space="preserve">
+    <value>Idioma del título, de los géneros y de los nombres de directores y actores proporcionados por TMDB. Se aplica desde la próxima búsqueda. OMDb no permite elegir el idioma: sus títulos suelen estar en inglés.</value>
+  </data>
+  <data name="TmdbApiKeyLabel" xml:space="preserve">
+    <value>CLAVE API DE TMDB</value>
+  </data>
+  <data name="TmdbApiKeyHelp" xml:space="preserve">
+    <value>Clave de acceso a la API de The Movie Database, necesaria para la búsqueda automática de películas.</value>
+  </data>
+  <data name="TmdbApiKeyLink" xml:space="preserve">
+    <value>→ Obtener una clave en themoviedb.org</value>
+  </data>
+  <data name="OmdbApiKeyLabel" xml:space="preserve">
+    <value>CLAVE API DE OMDB</value>
+  </data>
+  <data name="OmdbApiKeyHelp" xml:space="preserve">
+    <value>Clave de acceso a la API de Open Movie Database (datos de IMDB). Gratuita hasta 1000 solicitudes al día.</value>
+  </data>
+  <data name="OmdbApiKeyLink" xml:space="preserve">
+    <value>→ Obtener una clave en omdbapi.com</value>
+  </data>
+  <data name="InitialDirectoryLabel" xml:space="preserve">
+    <value>CARPETA INICIAL</value>
+  </data>
+  <data name="InitialDirectoryHelp" xml:space="preserve">
+    <value>Carpeta propuesta por defecto al abrir el cuadro de diálogo de selección de archivos.</value>
+  </data>
+  <data name="BrowseButton" xml:space="preserve">
+    <value>Examinar</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>TEMA</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="ThemeHelp" xml:space="preserve">
+    <value>Cambia entre el modo oscuro y el modo claro. El cambio se aplica a todas las ventanas abiertas al guardar.</value>
+  </data>
+  <data name="PanelsLabel" xml:space="preserve">
+    <value>PANELES</value>
+  </data>
+  <data name="OpenActivityLogCheckBox" xml:space="preserve">
+    <value>Abrir el panel Registro de actividad al iniciar</value>
+  </data>
+  <data name="RememberPanelSizeCheckBox" xml:space="preserve">
+    <value>Recordar el tamaño de los paneles Película encontrada / Registro de actividad</value>
+  </data>
+  <data name="ResetPanelSizeButton" xml:space="preserve">
+    <value>Restablecer el tamaño predeterminado</value>
+  </data>
+  <data name="ResetPanelSizeTip" xml:space="preserve">
+    <value>Devuelve inmediatamente Película encontrada y Registro de actividad a su tamaño original</value>
+  </data>
+  <data name="PanelsHelp" xml:space="preserve">
+    <value>Define si el panel Registro de actividad se abre o queda contraído la próxima vez que se inicie la aplicación. La barra entre Película encontrada y Registro de actividad permite ampliar uno u otro: marque «Recordar» para recuperar ese tamaño en el próximo inicio. «Restablecer el tamaño predeterminado» vuelve inmediatamente al tamaño original, sin esperar a Guardar.</value>
+  </data>
+  <data name="RenameFormatLabel" xml:space="preserve">
+    <value>FORMATO DE RENOMBRADO</value>
+  </data>
+  <data name="RenameFormatTip" xml:space="preserve">
+    <value>Documentación del formato de renombrado</value>
+  </data>
+  <data name="RenameFormatHelp" xml:space="preserve">
+    <value>Compone el nombre final del archivo con tokens entre { }. Haga clic en ⓘ para consultar la lista completa de tokens disponibles.</value>
+  </data>
+  <data name="TestButton" xml:space="preserve">
+    <value>▶  Probar</value>
+  </data>
+  <data name="QuickHelpTitle" xml:space="preserve">
+    <value>AYUDA RÁPIDA</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>CANCELAR</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>GUARDAR</value>
+  </data>
+  <data name="TestEmptyFormat" xml:space="preserve">
+    <value>⚠ El formato está vacío.</value>
+  </data>
+  <data name="TestUnknownTokens" xml:space="preserve">
+    <value>⚠ Algunos tokens no se han reconocido y permanecen en el resultado.</value>
+  </data>
+  <data name="TestEmptyResult" xml:space="preserve">
+    <value>⚠ El formato produce un nombre vacío.</value>
+  </data>
+  <data name="TestError" xml:space="preserve">
+    <value>✗ Error: {0}</value>
+  </data>
+  <data name="TokensTitle" xml:space="preserve">
+    <value>TOKENS DE FORMATO</value>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>← Volver</value>
+  </data>
+  <data name="TokenColumn" xml:space="preserve">
+    <value>TOKEN</value>
+  </data>
+  <data name="DescriptionColumn" xml:space="preserve">
+    <value>DESCRIPCIÓN</value>
+  </data>
+  <data name="TokenTitle" xml:space="preserve">
+    <value>Título de la película</value>
+  </data>
+  <data name="TokenYear" xml:space="preserve">
+    <value>Año de estreno</value>
+  </data>
+  <data name="TokenCountry" xml:space="preserve">
+    <value>País de producción</value>
+  </data>
+  <data name="TokenRating" xml:space="preserve">
+    <value>Nota de TMDB o IMDB</value>
+  </data>
+  <data name="TokenRatingDecimal" xml:space="preserve">
+    <value>Nota con decimal</value>
+  </data>
+  <data name="TokenVideoCodec" xml:space="preserve">
+    <value>Códec de vídeo</value>
+  </data>
+  <data name="TokenSize" xml:space="preserve">
+    <value>Ancho / Alto (px)</value>
+  </data>
+  <data name="TokenLists" xml:space="preserve">
+    <value>LISTAS  —  [n] = número máximo de elementos</value>
+  </data>
+  <data name="TokenDirectors" xml:space="preserve">
+    <value>Director(es)</value>
+  </data>
+  <data name="TokenActors" xml:space="preserve">
+    <value>Actor(es)</value>
+  </data>
+  <data name="TokenGenres" xml:space="preserve">
+    <value>Género(s)</value>
+  </data>
+  <data name="TokenAudioTracks" xml:space="preserve">
+    <value>Pista(s) de audio</value>
+  </data>
+  <data name="TokenSeparatorTitle" xml:space="preserve">
+    <value>SEPARADOR</value>
+  </data>
+  <data name="TokenGlobalSeparator" xml:space="preserve">
+    <value>Separador global (al final del formato)</value>
+  </data>
+  <data name="TokenLocalSeparator" xml:space="preserve">
+    <value>{l[3]{s', '}}  — separador local de una etiqueta de lista</value>
+  </data>
+  <data name="TokenExampleTitle" xml:space="preserve">
+    <value>EJEMPLO</value>
+  </data>
+  <data name="TokenExampleResult" xml:space="preserve">
+    <value>→ Mi Película (2023)(FR)(7.4)[Doe, Smith, Jones](H265)(1920x1080)</value>
+  </data>
+  <data name="VersionWindowTitle" xml:space="preserve">
+    <value>Acerca de Movies Renamer</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versión:</value>
+  </data>
+  <data name="VersionEdition" xml:space="preserve">
+    <value>Edición multiplataforma</value>
+  </data>
+  <data name="FeaturesTitle" xml:space="preserve">
+    <value>FUNCIONES</value>
+  </data>
+  <data name="FeatureAvalonia" xml:space="preserve">
+    <value>✓  Interfaz Avalonia (Linux / Windows)</value>
+  </data>
+  <data name="FeatureTmdb" xml:space="preserve">
+    <value>✓  Integración con TMDB</value>
+  </data>
+  <data name="FeatureOmdb" xml:space="preserve">
+    <value>✓  Integración con IMDB (a través de OMDb)</value>
+  </data>
+  <data name="FeatureMetadata" xml:space="preserve">
+    <value>✓  Extracción de metadatos multimedia</value>
+  </data>
+  <data name="FeatureRenaming" xml:space="preserve">
+    <value>✓  Renombrado de archivos de películas</value>
+  </data>
+  <data name="NugetPackagesTitle" xml:space="preserve">
+    <value>PAQUETES NUGET</value>
+  </data>
+  <data name="TmdbAttribution" xml:space="preserve">
+    <value>This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</value>
+    <comment>Texte imposé par les conditions de l'API TMDB : le garder en anglais dans toutes les langues</comment>
+  </data>
+  <data name="OkButton" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+</root>

@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31919.166
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MoviesRenamer.Core", "MoviesRenamer.Core\MoviesRenamer.Core.csproj", "{1A1B1C1D-2E2F-3A3B-4C4D-5E5F6A6B7C7D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MoviesRenamer.Avalonia", "MoviesRenamer.Avalonia\MoviesRenamer.Avalonia.csproj", "{3A3B3C3D-4E4F-5A5B-6C6D-7E7F8A8B9C9D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MoviesRenamer.Tests", "MoviesRenamer.Tests\MoviesRenamer.Tests.csproj", "{4A4B4C4D-5E5F-6A6B-7C7D-8E8F9A9B0C0D}"
+EndProject
+Global
+GlobalSection(SolutionConfigurationPlatforms) = preSolution
+Debug|Any CPU = Debug|Any CPU
+Release|Any CPU = Release|Any CPU
+EndGlobalSection
+GlobalSection(ProjectConfigurationPlatforms) = postSolution
+{1A1B1C1D-2E2F-3A3B-4C4D-5E5F6A6B7C7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+{1A1B1C1D-2E2F-3A3B-4C4D-5E5F6A6B7C7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+{1A1B1C1D-2E2F-3A3B-4C4D-5E5F6A6B7C7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+{1A1B1C1D-2E2F-3A3B-4C4D-5E5F6A6B7C7D}.Release|Any CPU.Build.0 = Release|Any CPU
+{3A3B3C3D-4E4F-5A5B-6C6D-7E7F8A8B9C9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+{3A3B3C3D-4E4F-5A5B-6C6D-7E7F8A8B9C9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+{3A3B3C3D-4E4F-5A5B-6C6D-7E7F8A8B9C9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+{3A3B3C3D-4E4F-5A5B-6C6D-7E7F8A8B9C9D}.Release|Any CPU.Build.0 = Release|Any CPU
+{4A4B4C4D-5E5F-6A6B-7C7D-8E8F9A9B0C0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+{4A4B4C4D-5E5F-6A6B-7C7D-8E8F9A9B0C0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+{4A4B4C4D-5E5F-6A6B-7C7D-8E8F9A9B0C0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+{4A4B4C4D-5E5F-6A6B-7C7D-8E8F9A9B0C0D}.Release|Any CPU.Build.0 = Release|Any CPU
+EndGlobalSection
+GlobalSection(SolutionProperties) = preSolution
+HideSolutionNode = FALSE
+EndGlobalSection
+EndGlobal

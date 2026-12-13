@@ -1,0 +1,403 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MoviesRenamer.Avalonia.ViewModels"
+        x:Class="MoviesRenamer.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Movies Renamer"
+        Width="1400"
+        Height="900"
+        MinWidth="1020"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBgBrush}">
+
+    <!-- Layout : header fixe / FILES / MOVIE MATCH / LOGS -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="0.8*" />
+            <RowDefinition Height="3.3*" />
+        </Grid.RowDefinitions>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 0 — HEADER BAR
+        ══════════════════════════════════════════════════════ -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,0">
+            <Grid ColumnDefinitions="Auto,*,Auto" Height="72">
+
+                <!-- Branding -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Vertical"
+                            VerticalAlignment="Center"
+                            Spacing="3">
+                    <TextBlock Text="MOVIES RENAMER"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{DynamicResource Txt.AppSubtitle}"
+                               FontSize="9"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+
+                <!-- Boutons action -->
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Spacing="10">
+                    <Button Classes="CinemaButton Gold"
+                            Content="{DynamicResource Txt.OpenButton}"
+                            Command="{Binding OpenCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.OpenTip}" />
+                    <Button Classes="CinemaButton Blue"
+                            Content="{DynamicResource Txt.SearchButton}"
+                            Command="{Binding SearchCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.SearchTip}" />
+                    <Button Classes="CinemaButton Green"
+                            Content="{DynamicResource Txt.RenameButton}"
+                            Command="{Binding RenameCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.RenameTip}" />
+                    <Button Classes="CinemaButton Red"
+                            Content="{DynamicResource Txt.ClearButton}"
+                            Command="{Binding ClearCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.ClearTip}" />
+                    <Button Classes="CinemaButton Teal"
+                            Content="{DynamicResource Txt.SettingsButton}"
+                            Command="{Binding SettingsCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.SettingsTip}" />
+                    <Button Classes="CinemaButton Purple"
+                            Content="{DynamicResource Txt.VersionButton}"
+                            Command="{Binding VersionCommand}"
+                            ToolTip.Tip="{DynamicResource Txt.VersionTip}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 1 — ORIGINAL FILES
+        ══════════════════════════════════════════════════════ -->
+        <Border Grid.Row="1"
+                Margin="20,16,20,8"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                BoxShadow="0 4 20 0 #33000000"
+                DragDrop.AllowDrop="True"
+                DragDrop.DragEnter="OriginalFilesBorder_OnDragEnter"
+                DragDrop.DragOver="OriginalFilesBorder_OnDragOver"
+                DragDrop.DragLeave="OriginalFilesBorder_OnDragLeave"
+                DragDrop.Drop="OriginalFilesBorder_OnDrop"
+                Classes.DragOver="{Binding IsDragOverFiles}">
+            <Grid RowDefinitions="Auto,*">
+
+                <!-- Card header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceElevatedBrush}"
+                        CornerRadius="10,10,0,0"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,0"
+                        Height="42">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="3" Height="16" CornerRadius="2" Background="#F5A623" />
+                            <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.OriginalFilesTitle}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1"
+                                   Classes="CodeText"
+                                   Text="{Binding CommonDirectoryDisplay}"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   FontSize="11"
+                                   Margin="20,0,12,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding HasCommonDirectory}"
+                                   ToolTip.Tip="{Binding CommonDirectoryDisplay}" />
+
+                        <CheckBox Grid.Column="2"
+                                  Content="{DynamicResource Txt.PinCheckBox}"
+                                  IsChecked="{Binding KeepDirectoryTemporarily}"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding HasCommonDirectory}"
+                                  ToolTip.Tip="{DynamicResource Txt.PinTip}" />
+                    </Grid>
+                </Border>
+
+                <!-- Contenu -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding FilesCollection}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FileEntryViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                                    <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="2">
+                                        <TextBlock Classes="CodeText"
+                                                   Text="{Binding FileName}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="CodeText"
+                                                   Text="{Binding DirectoryPath}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding ShowDirectorySubtitle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1"
+                                               Classes="CodeText"
+                                               Text="{Binding SizeDisplay}"
+                                               Margin="12,0,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 2 — MOVIE MATCH + ACTIVITY LOG (grille imbriquée,
+             indépendante de la ligne Original Files ci-dessus).
+             Ligne du milieu : barre de redimensionnement (GridSplitter),
+             qui écrit les nouvelles hauteurs dans la ViewModel (TwoWay).
+        ══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{Binding MovieMatchRowHeight, Mode=TwoWay}" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="{Binding ActivityLogRowHeight, Mode=TwoWay}" />
+            </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Margin="20,8,20,0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                BoxShadow="0 4 20 0 #33000000">
+            <Grid RowDefinitions="Auto,*">
+
+                <!-- Card header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceElevatedBrush}"
+                        CornerRadius="10,10,0,0"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,0"
+                        Height="42">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="3" Height="16" CornerRadius="2" Background="#2ECC71" />
+                            <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.MovieMatchTitle}" />
+                        </StackPanel>
+                        <Border Grid.Column="2"
+                                IsVisible="{Binding ShowMatchBadges}"
+                                Background="{DynamicResource SurfaceBorderBrush}"
+                                CornerRadius="10"
+                                Padding="10,3"
+                                Margin="0,0,10,0">
+                            <TextBlock Classes="SectionLabel" Text="{Binding ProviderBadge}" />
+                        </Border>
+                        <Border Grid.Column="3"
+                                IsVisible="{Binding ShowMatchBadges}"
+                                CornerRadius="10"
+                                Padding="10,3"
+                                Margin="0,0,10,0"
+                                Classes.StatusRenamed="{Binding IsRenamed}"
+                                Classes.StatusPending="{Binding IsStatusPending}"
+                                Classes.StatusError="{Binding HasSearchError}">
+                            <TextBlock Classes="SectionLabel"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Text="{Binding StatusBadgeText}" />
+                        </Border>
+                        <Button Grid.Column="4"
+                                Classes="PanelToggle"
+                                Focusable="False"
+                                Content="{Binding MovieMatchToggleIcon}"
+                                ToolTip.Tip="{DynamicResource Txt.MovieMatchToggleTip}"
+                                Command="{Binding ToggleMovieMatchPanelCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Contenu -->
+                <Panel Grid.Row="1" IsVisible="{Binding IsMovieMatchPanelExpanded}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding HasSearchResult}">
+                    <StackPanel Margin="16,12" Spacing="12">
+
+                        <!-- Titre + année + réalisateur + bouton choisir un autre film -->
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Classes="CodeText"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Text="{Binding MatchedMovieDisplay}"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1"
+                                       Classes="SectionLabel"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0"
+                                       IsVisible="{Binding CanChooseAnotherMovie}"
+                                       Text="{Binding CandidatesCountText}" />
+                            <Button Grid.Column="2"
+                                    Classes="CinemaButton Teal"
+                                    Height="30"
+                                    MinWidth="0"
+                                    FontSize="11"
+                                    Margin="10,0,0,0"
+                                    Content="{DynamicResource Txt.ChooseAnotherMovieButton}"
+                                    IsEnabled="{Binding CanChooseAnotherMovie}"
+                                    Command="{Binding ToggleCandidatesCommand}" />
+                        </Grid>
+
+                        <!-- Panneau des candidats -->
+                        <Border IsVisible="{Binding IsCandidatesPanelOpen}"
+                                Background="{DynamicResource AppBgBrush}"
+                                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <ScrollViewer MaxHeight="200"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Candidates}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MovieCandidateItemViewModel">
+                                            <Button Classes="CandidateItem"
+                                                    Classes.CandidateItemSelected="{Binding IsSelected}"
+                                                    Height="40"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
+                                                    VerticalContentAlignment="Center"
+                                                    Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectCandidateCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Classes="CodeText"
+                                                           Text="{Binding DisplayText}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+
+                        <Border Height="2"
+                                Margin="300,4"
+                                Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- Nom proposé -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="SectionLabel"
+                                       Text="{Binding ProposedFileNameLabel}" />
+                            <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                    BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12,10">
+                                <TextBlock Classes="CodeTextLarge"
+                                           Text="{Binding ProposedFileName}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Aucun résultat -->
+                <TextBlock Classes="CodeText"
+                           IsVisible="{Binding HasSearchError}"
+                           Margin="16,12"
+                           Foreground="{DynamicResource AccentRedBrush}"
+                           Text="{Binding SearchErrorMessage}"
+                           TextWrapping="Wrap" />
+                </Panel>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 1 (grille imbriquée) — BARRE DE REDIMENSIONNEMENT
+             Active seulement si les deux cartes sont dépliées.
+        ══════════════════════════════════════════════════════ -->
+        <GridSplitter Grid.Row="1"
+                      Height="16"
+                      Margin="20,0"
+                      ResizeDirection="Rows"
+                      Background="Transparent"
+                      IsEnabled="{Binding CanResizePanels}"
+                      ToolTip.Tip="{DynamicResource Txt.SplitterTip}" />
+        <Border Grid.Row="1"
+                Width="40"
+                Height="3"
+                CornerRadius="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                IsVisible="{Binding CanResizePanels}"
+                Background="{DynamicResource SurfaceBorderBrush}" />
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 2 (grille imbriquée) — ACTIVITY LOG
+        ══════════════════════════════════════════════════════ -->
+        <Border Grid.Row="2"
+                Margin="20,0,20,20"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                BoxShadow="0 4 20 0 #33000000">
+            <Grid RowDefinitions="Auto,*">
+
+                <!-- Card header -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceElevatedBrush}"
+                        CornerRadius="10,10,0,0"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,0"
+                        Height="42">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="3" Height="16" CornerRadius="2" Background="#4A9EFF" />
+                            <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.ActivityLogTitle}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="CinemaButton Teal"
+                                Height="30"
+                                MinWidth="0"
+                                FontSize="11"
+                                Focusable="False"
+                                Content="{DynamicResource Txt.CopyButton}"
+                                ToolTip.Tip="{DynamicResource Txt.CopyTip}"
+                                Command="{Binding CopyLogsCommand}" />
+                        <Button Grid.Column="2"
+                                Classes="PanelToggle"
+                                Margin="6,0,0,0"
+                                Focusable="False"
+                                Content="{Binding ActivityLogToggleIcon}"
+                                ToolTip.Tip="{DynamicResource Txt.ActivityLogToggleTip}"
+                                Command="{Binding ToggleActivityLogPanelCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Contenu -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding IsActivityLogPanelExpanded}">
+                    <SelectableTextBlock x:Name="LogSelectableText"
+                                         Classes="LogText"
+                                         Text="{Binding LogsText}"
+                                         Padding="16,12" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        </Grid>
+    </Grid>
+</Window>

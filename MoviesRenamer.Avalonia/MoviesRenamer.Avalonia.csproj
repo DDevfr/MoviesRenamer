@@ -1,0 +1,57 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe : pas de fenêtre de console sous Windows (équivalent à Exe sous Linux) -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NeutralLanguage>en</NeutralLanguage>
+    <ApplicationIcon>Assets/MoviesRenamer.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../MoviesRenamer.Core/MoviesRenamer.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="AppSettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <!-- Textes traduits : UiTexts.resx (anglais, langue de repli) et UiTexts.<langue>.resx. La classe UiTexts est
+       générée dans obj/ à la compilation : aucun fichier Designer.cs à maintenir. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Localization/UiTexts.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>MoviesRenamer.Avalonia.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>UiTexts</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)UiTexts.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- Publication Linux single-file : libmediainfo.so et libzen.so.0 restent à côté de l'exécutable au lieu
+       d'être embarquées dans le bundle (extraites dans ~/.cache au lancement). publish-linux.sh peut ainsi
+       fixer leur RUNPATH à $ORIGIN, pour qu'elles trouvent leurs dépendances livrées dans l'archive. -->
+  <Target Name="KeepMediaInfoOutsideSingleFileBundle" AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(PublishSingleFile)' == 'true' And $(RuntimeIdentifier.StartsWith('linux'))">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'libmediainfo.so' Or '%(Filename)%(Extension)' == 'libzen.so.0'"
+                             ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
+</Project>

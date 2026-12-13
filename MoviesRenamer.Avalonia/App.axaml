@@ -1,0 +1,201 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MoviesRenamer.Avalonia.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <ResourceDictionary.ThemeDictionaries>
+
+                <!-- ── DARK ───────────────────────────────────────── -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBgBrush"            Color="#0D0F14" />
+                    <SolidColorBrush x:Key="SurfaceBrush"          Color="#161923" />
+                    <SolidColorBrush x:Key="SurfaceElevatedBrush"  Color="#1E2330" />
+                    <SolidColorBrush x:Key="SurfaceBorderBrush"    Color="#2A3040" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush"      Color="#E8EAF0" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush"    Color="#8A92A8" />
+                    <SolidColorBrush x:Key="TextMutedBrush"        Color="#6A738A" />
+                    <SolidColorBrush x:Key="TextCodeBrush"         Color="#B0BEC5" />
+                    <SolidColorBrush x:Key="TextRenamedBrush"      Color="#A8D5B5" />
+                </ResourceDictionary>
+
+                <!-- ── LIGHT ──────────────────────────────────────── -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBgBrush"            Color="#EFF1F8" />
+                    <SolidColorBrush x:Key="SurfaceBrush"          Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SurfaceElevatedBrush"  Color="#E2E6F3" />
+                    <SolidColorBrush x:Key="SurfaceBorderBrush"    Color="#C0C6D8" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush"      Color="#1A1C2E" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush"    Color="#5A6275" />
+                    <SolidColorBrush x:Key="TextMutedBrush"        Color="#8A92A8" />
+                    <SolidColorBrush x:Key="TextCodeBrush"         Color="#3D4A5C" />
+                    <SolidColorBrush x:Key="TextRenamedBrush"      Color="#2E6B3E" />
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Couleurs d'accent (identiques dark/light) -->
+            <SolidColorBrush x:Key="AccentGoldBrush"   Color="#F5A623" />
+            <SolidColorBrush x:Key="AccentBlueBrush"   Color="#4A9EFF" />
+            <SolidColorBrush x:Key="AccentGreenBrush"  Color="#2ECC71" />
+            <SolidColorBrush x:Key="AccentRedBrush"    Color="#E74C3C" />
+            <SolidColorBrush x:Key="AccentPurpleBrush" Color="#9B59B6" />
+            <SolidColorBrush x:Key="AccentTealBrush"   Color="#00BCD4" />
+
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- ── Boutons pill ──────────────────────────────────────── -->
+        <Style Selector="Button.CinemaButton">
+            <Setter Property="CornerRadius"               Value="20" />
+            <Setter Property="Height"                     Value="40" />
+            <Setter Property="MinWidth"                   Value="118" />
+            <Setter Property="Padding"                    Value="18,0" />
+            <Setter Property="BorderThickness"            Value="0" />
+            <Setter Property="FontSize"                   Value="13" />
+            <Setter Property="FontWeight"                 Value="SemiBold" />
+            <Setter Property="Cursor"                     Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment"   Value="Center" />
+        </Style>
+
+        <Style Selector="Button.CinemaButton.Gold">
+            <Setter Property="Background" Value="#F5A623" />
+            <Setter Property="Foreground" Value="#0D0F14" />
+        </Style>
+        <Style Selector="Button.CinemaButton.Blue">
+            <Setter Property="Background" Value="#4A9EFF" />
+            <Setter Property="Foreground" Value="#0D0F14" />
+        </Style>
+        <Style Selector="Button.CinemaButton.Green">
+            <Setter Property="Background" Value="#2ECC71" />
+            <Setter Property="Foreground" Value="#0D0F14" />
+        </Style>
+        <Style Selector="Button.CinemaButton.Red">
+            <Setter Property="Background" Value="#E74C3C" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+        </Style>
+        <Style Selector="Button.CinemaButton.Purple">
+            <Setter Property="Background" Value="#9B59B6" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+        </Style>
+        <Style Selector="Button.CinemaButton.Teal">
+            <Setter Property="Background" Value="#00BCD4" />
+            <Setter Property="Foreground" Value="#0D0F14" />
+        </Style>
+
+        <!-- ── Bouton chevron replier/agrandir un panneau ──────────── -->
+        <Style Selector="Button.PanelToggle">
+            <Setter Property="Background"                 Value="Transparent" />
+            <Setter Property="Foreground"                 Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="BorderThickness"             Value="0" />
+            <Setter Property="Width"                       Value="26" />
+            <Setter Property="Height"                      Value="26" />
+            <Setter Property="Padding"                     Value="0" />
+            <Setter Property="CornerRadius"                Value="6" />
+            <Setter Property="FontSize"                    Value="13" />
+            <Setter Property="Cursor"                      Value="Hand" />
+            <Setter Property="HorizontalContentAlignment"  Value="Center" />
+            <Setter Property="VerticalContentAlignment"    Value="Center" />
+        </Style>
+        <Style Selector="Button.PanelToggle:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBorderBrush}" />
+        </Style>
+
+        <!-- ── Typographie ──────────────────────────────────────── -->
+        <Style Selector="TextBlock.SectionLabel">
+            <Setter Property="FontSize"          Value="10" />
+            <Setter Property="FontWeight"        Value="SemiBold" />
+            <Setter Property="Foreground"        Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="TextBlock.CodeText">
+            <Setter Property="FontFamily"   Value="Courier New,monospace" />
+            <Setter Property="FontSize"     Value="12" />
+            <Setter Property="Foreground"   Value="{DynamicResource TextCodeBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight"   Value="20" />
+        </Style>
+
+        <Style Selector="TextBlock.LogText">
+            <Setter Property="FontFamily"   Value="Courier New,monospace" />
+            <Setter Property="FontSize"     Value="11" />
+            <Setter Property="Foreground"   Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight"   Value="17" />
+        </Style>
+
+        <Style Selector="SelectableTextBlock.LogText">
+            <Setter Property="FontFamily"   Value="Courier New,monospace" />
+            <Setter Property="FontSize"     Value="11" />
+            <Setter Property="Foreground"   Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight"   Value="17" />
+        </Style>
+
+        <Style Selector="TextBlock.CodeTextLarge">
+            <Setter Property="FontFamily"   Value="Courier New,monospace" />
+            <Setter Property="FontSize"     Value="14" />
+            <Setter Property="FontWeight"   Value="SemiBold" />
+            <Setter Property="Foreground"   Value="{DynamicResource TextRenamedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight"   Value="22" />
+        </Style>
+
+        <!-- ── Badge de statut MOVIE MATCH ───────────────────────── -->
+        <Style Selector="Border.StatusPending">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBorderBrush}" />
+        </Style>
+        <Style Selector="Border.StatusRenamed">
+            <Setter Property="Background" Value="#2ECC71" />
+        </Style>
+        <Style Selector="Border.StatusError">
+            <Setter Property="Background" Value="{DynamicResource AccentRedBrush}" />
+        </Style>
+
+        <!-- ── Feedback visuel de survol pendant un glisser-déposer ──── -->
+        <Style Selector="Border.DragOver">
+            <Setter Property="BorderBrush" Value="#F5A623" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!-- ── Liste des candidats ───────────────────────────────── -->
+        <Style Selector="Button.CandidateItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.CandidateItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}" />
+        </Style>
+        <Style Selector="Button.CandidateItemSelected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}" />
+        </Style>
+        <Style Selector="Button.CandidateItemSelected TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextRenamedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- ── Scrollbar slim ───────────────────────────────────── -->
+        <Style Selector="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width"      Value="6" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Thumb">
+            <Setter Property="Background"   Value="{DynamicResource SurfaceBorderBrush}" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style Selector="ScrollBar /template/ Thumb:pointerover">
+            <Setter Property="Background" Value="#4A9EFF" />
+        </Style>
+
+    </Application.Styles>
+</Application>

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ApiKeyMissing" xml:space="preserve">
+    <value>{0} API key missing: enter it in Settings</value>
+  </data>
+  <data name="NoFileToRename" xml:space="preserve">
+    <value>No file to rename</value>
+  </data>
+  <data name="FileToRenameNotFound" xml:space="preserve">
+    <value>File not found: {0}</value>
+  </data>
+  <data name="NoMovieFound" xml:space="preserve">
+    <value>No movie found on provider {0}</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="LanguageItalian" xml:space="preserve">
+    <value>Italian</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>German</value>
+  </data>
+  <data name="SearchName" xml:space="preserve">
+    <value>Search name: {0}</value>
+  </data>
+  <data name="SearchYear" xml:space="preserve">
+    <value>Search year: {0}</value>
+  </data>
+  <data name="ElapsedTime" xml:space="preserve">
+    <value>Elapsed time: {0}</value>
+  </data>
+  <data name="FileNameCleaned" xml:space="preserve">
+    <value>Name cleaned up: "{0}"{1}</value>
+  </data>
+  <data name="TitleLanguageUsed" xml:space="preserve">
+    <value>Title language: {0} ({1})</value>
+  </data>
+  <data name="TmdbResultCount" xml:space="preserve">
+    <value>Pass {0}: {1:N0} of {2:N0} results retrieved</value>
+  </data>
+  <data name="ResultsNotShown" xml:space="preserve">
+    <value>{0} more result(s) not shown</value>
+  </data>
+  <data name="MovieRecognizedByOtherTitle" xml:space="preserve">
+    <value>Movie recognized by its title in another language ({0}): {1} ({2})</value>
+  </data>
+  <data name="NoResult" xml:space="preserve">
+    <value>No result</value>
+  </data>
+  <data name="ResultsFound" xml:space="preserve">
+    <value>{0} result(s) found</value>
+  </data>
+  <data name="FoundWithoutYear" xml:space="preserve">
+    <value>Result found without the year</value>
+  </data>
+  <data name="NewNameProposed" xml:space="preserve">
+    <value>New name proposed: {0}</value>
+  </data>
+  <data name="NewNameProposedAfterChange" xml:space="preserve">
+    <value>New name proposed (movie changed): {0}</value>
+  </data>
+  <data name="NewName" xml:space="preserve">
+    <value>New name: {0}</value>
+  </data>
+  <data name="MediaFileOpened" xml:space="preserve">
+    <value>File: {0}   -  Opened: {1}   -  Format: {2}</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="CloseError" xml:space="preserve">
+    <value>Error while closing: {0}</value>
+  </data>
+  <data name="TemporaryLinkDeleteError" xml:space="preserve">
+    <value>Error while deleting the temporary link: {0}</value>
+  </data>
+  <data name="MediaInfoOpenFailed" xml:space="preserve">
+    <value>MediaInfo could not open: {0}</value>
+  </data>
+  <data name="MediaInfoLibraryMissing" xml:space="preserve">
+    <value>MediaInfo: native library not found. Install libmms0 + libzen0t64</value>
+  </data>
+  <data name="VideoSize" xml:space="preserve">
+    <value>Width: {0}   -  Height: {1}</value>
+  </data>
+  <data name="ResolutionNotFound" xml:space="preserve">
+    <value>Resolution not found by MediaInfo for: {0}</value>
+  </data>
+  <data name="ResolutionError" xml:space="preserve">
+    <value>Error while extracting the resolution: {0}</value>
+  </data>
+  <data name="TagLibFallbackError" xml:space="preserve">
+    <value>Error in the TagLib fallback: {0}</value>
+  </data>
+  <data name="VideoCodecError" xml:space="preserve">
+    <value>Error while extracting the codec: {0}</value>
+  </data>
+  <data name="AudioMediaInfoError" xml:space="preserve">
+    <value>MediaInfo audio extraction error: {0}</value>
+  </data>
+  <data name="AudioTagLibError" xml:space="preserve">
+    <value>TagLib audio extraction error: {0}</value>
+  </data>
+  <data name="AudioMovieContext" xml:space="preserve">
+    <value>Movie: ProductionCountry=[{0}] | OriginalLanguage=[{1}] → fallback language for VO: {2}</value>
+  </data>
+  <data name="AudioNoFallbackCountryMissing" xml:space="preserve">
+    <value>none (no production country)</value>
+  </data>
+  <data name="AudioNoFallbackUnknownCode" xml:space="preserve">
+    <value>none (code not in the tables)</value>
+  </data>
+  <data name="AudioSummaryNone" xml:space="preserve">
+    <value>Summary: no language detected</value>
+  </data>
+  <data name="AudioSummary" xml:space="preserve">
+    <value>Summary: {0} → overall reliability: {1}</value>
+  </data>
+  <data name="AudioWeakestLink" xml:space="preserve">
+    <value>(weakest link: {0})</value>
+  </data>
+  <data name="AudioUnidentifiedTrack" xml:space="preserve">
+    <value>unidentified track</value>
+  </data>
+  <data name="AudioTitleCopied" xml:space="preserve">
+    <value>Title [{0}] copied onto tracks in different languages → ignored</value>
+  </data>
+  <data name="AudioLanguageCopied" xml:space="preserve">
+    <value>Language [{0}] copied from or swapped with another track → ignored, Title [{1}] prevails</value>
+  </data>
+  <data name="AudioFallbackTrack" xml:space="preserve">
+    <value>Fallback - {0}</value>
+  </data>
+  <data name="AudioCheckOriginalVersion" xml:space="preserve">
+    <value>Checking original version: {0}</value>
+  </data>
+  <data name="AudioCheckCountryCode" xml:space="preserve">
+    <value>Checking ISO 3166 code: {0}</value>
+  </data>
+  <data name="ReasonNoUsableTrack" xml:space="preserve">
+    <value>no usable track → original language of the movie: {0}</value>
+  </data>
+  <data name="ReasonOriginalVersionTag" xml:space="preserve">
+    <value>VO tag in {0} → original language of the movie: {1}</value>
+  </data>
+  <data name="ReasonNothingUsable" xml:space="preserve">
+    <value>nothing usable on the track → original language of the movie: {0}</value>
+  </data>
+  <data name="ReasonCountryCode" xml:space="preserve">
+    <value>ISO 3166 country code “{0}” in {1}</value>
+  </data>
+  <data name="ReasonMediaInfoIsoCode" xml:space="preserve">
+    <value>ISO 639-2 code “{0}” provided by MediaInfo</value>
+  </data>
+  <data name="ReasonCommentary" xml:space="preserve">
+    <value>commentary / audio description</value>
+  </data>
+  <data name="ReasonUndetermined" xml:space="preserve">
+    <value>undetermined language (und)</value>
+  </data>
+  <data name="ReasonExplicitNameConfirmed" xml:space="preserve">
+    <value>explicit name “{0}”, confirmed by Title and Language</value>
+  </data>
+  <data name="ReasonIsoCodeConfirmed" xml:space="preserve">
+    <value>ISO 639-2 code “{0}”, confirmed by Title and Language</value>
+  </data>
+  <data name="ReasonExplicitNameInField" xml:space="preserve">
+    <value>explicit name “{0}” in {1}</value>
+  </data>
+  <data name="ReasonIsoCodeInField" xml:space="preserve">
+    <value>ISO 639-2 code “{0}” in {1}</value>
+  </data>
+  <data name="ReasonQuebecois" xml:space="preserve">
+    <value>Quebec acronym or mention + generic “{0}”</value>
+  </data>
+  <data name="ReasonNoInformation" xml:space="preserve">
+    <value>no usable information on the track</value>
+  </data>
+  <data name="LevelCertain" xml:space="preserve">
+    <value>Certain</value>
+  </data>
+  <data name="LevelStrong" xml:space="preserve">
+    <value>Strong</value>
+  </data>
+  <data name="LevelMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="LevelWeak" xml:space="preserve">
+    <value>Weak</value>
+  </data>
+  <data name="LevelDeduced" xml:space="preserve">
+    <value>Inferred</value>
+  </data>
+  <data name="LevelUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="LevelIgnored" xml:space="preserve">
+    <value>Ignored</value>
+  </data>
+  <data name="AudioIgnoredTrack" xml:space="preserve">
+    <value>(ignored track)</value>
+  </data>
+  <data name="AudioContested" xml:space="preserve">
+    <value>⚠ disputed</value>
+  </data>
+  <data name="AudioDuplicate" xml:space="preserve">
+    <value>duplicate not added</value>
+  </data>
+</root>

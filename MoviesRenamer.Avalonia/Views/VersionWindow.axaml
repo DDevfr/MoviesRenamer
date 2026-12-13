@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:MoviesRenamer.Avalonia.Views"
+        x:Class="MoviesRenamer.Avalonia.Views.VersionWindow"
+        Title="{DynamicResource Txt.VersionWindowTitle}"
+        Width="440"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}">
+
+    <StackPanel Spacing="12" Margin="28">
+
+        <TextBlock Text="MOVIES RENAMER"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource TextPrimaryBrush}"
+                   HorizontalAlignment="Center" />
+
+        <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{DynamicResource Txt.VersionLabel}"
+                           FontSize="13"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock x:Name="VersionText"
+                           FontSize="13"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+            <TextBlock Text="{DynamicResource Txt.VersionEdition}"
+                       FontSize="11"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+
+        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" Margin="0,8,0,8" />
+
+        <StackPanel Spacing="8">
+            <TextBlock Text="{DynamicResource Txt.FeaturesTitle}"
+                       FontSize="10"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureAvalonia}" FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureTmdb}"              FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureOmdb}"    FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureMetadata}"     FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureRenaming}"           FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+        </StackPanel>
+
+        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" Margin="0,8,0,8" />
+
+        <StackPanel Spacing="8">
+            <TextBlock Text="{DynamicResource Txt.NugetPackagesTitle}"
+                       FontSize="10"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <ItemsControl x:Name="PackagesList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="views:NugetPackageInfo">
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextCodeBrush}"
+                                       DockPanel.Dock="Left" />
+                            <TextBlock Text="{Binding Version}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       DockPanel.Dock="Right" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" Margin="0,8,0,8" />
+
+        <!-- Mention imposée par les conditions de l'API TMDB : logo officiel non modifié, moins visible que le nom de l'application -->
+        <StackPanel Spacing="8">
+            <Image x:Name="TmdbLogo"
+                   Source="avares://MoviesRenamer.Avalonia/Assets/TmdbLogo.png"
+                   Height="12"
+                   Stretch="Uniform"
+                   HorizontalAlignment="Left" />
+            <TextBlock x:Name="TmdbAttributionText"
+                       Text="{DynamicResource Txt.TmdbAttribution}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <Button Classes="CinemaButton Purple"
+                Content="{DynamicResource Txt.OkButton}"
+                Width="100"
+                HorizontalAlignment="Center"
+                Click="OnOkClick"
+                Margin="0,16,0,0" />
+
+    </StackPanel>
+</Window>

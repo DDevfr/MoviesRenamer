@@ -1,0 +1,587 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:MoviesRenamer.Core"
+        x:Class="MoviesRenamer.Avalonia.Views.SettingsWindow"
+        Title="{DynamicResource Txt.SettingsWindowTitle}"
+        Width="1040"
+        Height="780"
+        MinWidth="820"
+        MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True"
+        ShowInTaskbar="False"
+        Background="{DynamicResource AppBgBrush}">
+
+    <!-- Marge basse réduite et séparateur bas sur 32 px : les boutons sont centrés
+         verticalement entre la ligne de séparation et le bas de la fenêtre (16 px de chaque côté) -->
+    <Grid Margin="24,24,24,16" RowDefinitions="Auto,16,*,32,Auto">
+
+        <!-- ── Titre ─────────────────────────────────────────── -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{DynamicResource Txt.SettingsButton}"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{DynamicResource Txt.SettingsTip}"
+                       FontSize="11"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+
+        <!-- ── Séparateur haut ───────────────────────────────── -->
+        <Border Grid.Row="1"
+                Height="1"
+                VerticalAlignment="Center"
+                Background="{DynamicResource SurfaceBorderBrush}" />
+
+        <!-- ── Contenu principal (2 colonnes) ───────────────── -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,32,410">
+
+            <!-- Colonne gauche : champs settings (défilante, pour ne jamais
+                 déborder sous les boutons Cancel / Save). La zone de défilement
+                 s'étend sur la colonne du séparateur (ColumnSpan + marge droite 12)
+                 pour que le curseur de défilement glisse sur la ligne du séparateur
+                 au lieu d'afficher une seconde ligne à côté ; ZIndex le place au-dessus. -->
+            <ScrollViewer Grid.Column="0"
+                          Grid.ColumnSpan="2"
+                          Margin="0,0,12,0"
+                          ZIndex="1"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,32,0" Spacing="20">
+
+                <!-- Langue de l'interface -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Txt.InterfaceLanguageLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ComboBox x:Name="InterfaceLanguageComboBox"
+                              MinWidth="260"
+                              HorizontalAlignment="Left"
+                              Background="{DynamicResource SurfaceBrush}"
+                              Foreground="{DynamicResource TextPrimaryBrush}"
+                              BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="6"
+                              Padding="10,8"
+                              FontSize="12"
+                              DisplayMemberBinding="{Binding DisplayName, DataType={x:Type core:InterfaceLanguage}}" />
+                </StackPanel>
+
+                <!-- Source de données et langue des titres côte à côte ; la langue passe
+                     à la ligne quand la fenêtre est trop étroite -->
+                <WrapPanel ItemSpacing="40" LineSpacing="20">
+
+                    <!-- Source de données -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{DynamicResource Txt.DataSourceLabel}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="24">
+                            <RadioButton x:Name="TmdbProviderRadio"
+                                         Content="TMDB"
+                                         GroupName="Provider"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <RadioButton x:Name="OmdbProviderRadio"
+                                         Content="IMDB (via OMDb)"
+                                         GroupName="Provider"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Langue des titres (TMDB seulement : OMDb ne permet pas de choisir la langue) -->
+                    <StackPanel Spacing="6" IsEnabled="{Binding #TmdbProviderRadio.IsChecked}">
+                        <TextBlock Text="{DynamicResource Txt.TitleLanguageLabel}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox x:Name="TitleLanguageComboBox"
+                                  MinWidth="200"
+                                  HorizontalAlignment="Left"
+                                  Background="{DynamicResource SurfaceBrush}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="6"
+                                  Padding="10,8"
+                                  FontSize="12"
+                                  DisplayMemberBinding="{Binding DisplayName, DataType={x:Type core:MovieTitleLanguage}}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <!-- TMDB API Key -->
+                <StackPanel Spacing="6" IsEnabled="{Binding #TmdbProviderRadio.IsChecked}">
+                    <TextBlock Text="{DynamicResource Txt.TmdbApiKeyLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="ApiKeyBox"
+                             Background="{DynamicResource SurfaceBrush}"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                             BorderThickness="1"
+                             CornerRadius="6"
+                             Padding="10,8"
+                             FontFamily="Courier New,monospace"
+                             FontSize="12" />
+                </StackPanel>
+
+                <!-- OMDb API Key -->
+                <StackPanel Spacing="6" IsEnabled="{Binding #OmdbProviderRadio.IsChecked}">
+                    <TextBlock Text="{DynamicResource Txt.OmdbApiKeyLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="OmdbApiKeyBox"
+                             Background="{DynamicResource SurfaceBrush}"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                             BorderThickness="1"
+                             CornerRadius="6"
+                             Padding="10,8"
+                             FontFamily="Courier New,monospace"
+                             FontSize="12" />
+                </StackPanel>
+
+                <!-- Répertoire initial -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Txt.InitialDirectoryLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox x:Name="DirectoryBox"
+                                 Grid.Column="0"
+                                 Background="{DynamicResource SurfaceBrush}"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                 BorderThickness="1"
+                                 CornerRadius="6"
+                                 Padding="10,8"
+                                 FontFamily="Courier New,monospace"
+                                 FontSize="12" />
+                        <Button Grid.Column="1"
+                                Classes="CinemaButton Blue"
+                                Content="{DynamicResource Txt.BrowseButton}"
+                                Height="38"
+                                MinWidth="90"
+                                Click="OnBrowseClick" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Thème -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Txt.ThemeLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <RadioButton x:Name="DarkRadio"
+                                     Content="{DynamicResource Txt.ThemeDark}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     GroupName="Theme" />
+                        <RadioButton x:Name="LightRadio"
+                                     Content="{DynamicResource Txt.ThemeLight}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     GroupName="Theme" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Interface -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Txt.PanelsLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <CheckBox x:Name="ActivityLogDefaultCheckBox"
+                              Content="{DynamicResource Txt.OpenActivityLogCheckBox}"
+                              Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <CheckBox x:Name="RememberPanelSplitCheckBox"
+                              Content="{DynamicResource Txt.RememberPanelSizeCheckBox}"
+                              Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Button Classes="CinemaButton Teal"
+                            Content="{DynamicResource Txt.ResetPanelSizeButton}"
+                            Height="30"
+                            MinWidth="0"
+                            FontSize="11"
+                            HorizontalAlignment="Left"
+                            Click="OnResetPanelSplitClick"
+                            ToolTip.Tip="{DynamicResource Txt.ResetPanelSizeTip}" />
+                </StackPanel>
+
+                <!-- Format de renommage + Tester -->
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Txt.RenameFormatLabel}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="InfoButton"
+                                Content="i"
+                                Width="18"
+                                Height="18"
+                                FontSize="11"
+                                FontWeight="Bold"
+                                Padding="0"
+                                CornerRadius="9"
+                                Background="{DynamicResource AccentBlueBrush}"
+                                Foreground="#0D0F14"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Click="OnInfoClick"
+                                ToolTip.Tip="{DynamicResource Txt.RenameFormatTip}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox x:Name="FormatBox"
+                                 Grid.Column="0"
+                                 Background="{DynamicResource SurfaceBrush}"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                 BorderThickness="1"
+                                 CornerRadius="6"
+                                 Padding="10,8"
+                                 FontFamily="Courier New,monospace"
+                                 FontSize="12" />
+                        <Button Grid.Column="1"
+                                Content="{DynamicResource Txt.TestButton}"
+                                Classes="CinemaButton Teal"
+                                Height="38"
+                                MinWidth="90"
+                                Click="OnTestTokenClick" />
+                    </Grid>
+                    <!-- Résultat OK (masqué par défaut) -->
+                    <Border x:Name="TestOutputBorder"
+                            IsVisible="False"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8">
+                        <TextBlock x:Name="TestOutputText"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentGreenBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                    <!-- Avertissement / Erreur (masqué par défaut) -->
+                    <Border x:Name="TestErrorBorder"
+                            IsVisible="False"
+                            BorderBrush="{DynamicResource AccentRedBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8">
+                        <TextBlock x:Name="TestErrorText"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentRedBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+
+            </StackPanel>
+            </ScrollViewer>
+
+            <!-- Séparateur vertical (le curseur de défilement de la colonne gauche glisse dessus) -->
+            <Border Grid.Column="1"
+                    Width="1"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource SurfaceBorderBrush}" />
+
+            <!-- Colonne droite : panneau d'aide -->
+            <ScrollViewer Grid.Column="2"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,0,0,0">
+
+                    <!-- ── Aide générale ───────────────────── -->
+                    <StackPanel x:Name="GeneralHelpPanel" Spacing="16">
+
+                        <TextBlock Text="{DynamicResource Txt.QuickHelpTitle}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                        <!-- Source de données -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.InterfaceLanguageLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.InterfaceLanguageHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.DataSourceLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.DataSourceHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Langue des titres -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.TitleLanguageLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.TitleLanguageHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- TMDB -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.TmdbApiKeyLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.TmdbApiKeyHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <Button Content="{DynamicResource Txt.TmdbApiKeyLink}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0,4"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource AccentBlueBrush}"
+                                    Cursor="Hand"
+                                    HorizontalAlignment="Left"
+                                    Click="OnTmdbLinkClick" />
+                        </StackPanel>
+
+                        <!-- OMDb -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.OmdbApiKeyLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.OmdbApiKeyHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                            <Button Content="{DynamicResource Txt.OmdbApiKeyLink}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0,4"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource AccentBlueBrush}"
+                                    Cursor="Hand"
+                                    HorizontalAlignment="Left"
+                                    Click="OnOmdbLinkClick" />
+                        </StackPanel>
+
+                        <!-- Format -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.RenameFormatLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.RenameFormatHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Répertoire -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.InitialDirectoryLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.InitialDirectoryHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Thème -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.ThemeLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.ThemeHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Interface -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.PanelsLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.PanelsHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                    </StackPanel>
+
+                    <!-- ── Documentation format ────────────── -->
+                    <StackPanel x:Name="FormatDocPanel" Spacing="12" IsVisible="False">
+
+                        <!-- Titre + bouton retour -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{DynamicResource Txt.TokensTitle}"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    Content="{DynamicResource Txt.BackButton}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0"
+                                    Margin="0,0,22,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource AccentBlueBrush}"
+                                    Cursor="Hand"
+                                    Click="OnBackClick" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- En-tête table -->
+                        <Grid ColumnDefinitions="88,*">
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Txt.TokenColumn}"
+                                       FontSize="9" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource Txt.DescriptionColumn}"
+                                       FontSize="9" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Grid>
+
+                        <!-- Tokens simples -->
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{t}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenTitle}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{y}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenYear}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{c}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenCountry}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{r}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenRating}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{r:n.n}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenRatingDecimal}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{vc}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenVideoCodec}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{w} / {h}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenSize}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- Listes -->
+                        <TextBlock Text="{DynamicResource Txt.TokenLists}"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{d[n]}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenDirectors}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{a[n]}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenActors}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{g[n]}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenGenres}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{l[n]}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenAudioTracks}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- Séparateur -->
+                        <TextBlock Text="{DynamicResource Txt.TokenSeparatorTitle}"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{s', '}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentPurpleBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenGlobalSeparator}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <TextBlock Text="{DynamicResource Txt.TokenLocalSeparator}"
+                                       FontFamily="Courier New,monospace"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- Exemple -->
+                        <TextBlock Text="{DynamicResource Txt.TokenExampleTitle}"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{}{t} ({y})({c})({r:n.n})[{a[3]}]({vc})({w}x{h})"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource AccentGoldBrush}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource Txt.TokenExampleResult}"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+        </Grid>
+
+        <!-- ── Séparateur bas ────────────────────────────────── -->
+        <Border Grid.Row="3"
+                Height="1"
+                VerticalAlignment="Center"
+                Background="{DynamicResource SurfaceBorderBrush}" />
+
+        <!-- ── Boutons ───────────────────────────────────────── -->
+        <StackPanel Grid.Row="4"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="12">
+            <Button Classes="CinemaButton Red"
+                    Content="{DynamicResource Txt.CancelButton}"
+                    Click="OnCancelClick" />
+            <Button x:Name="SaveButton"
+                    Classes="CinemaButton Green"
+                    Content="{DynamicResource Txt.SaveButton}"
+                    Click="OnSaveClick" />
+        </StackPanel>
+
+    </Grid>
+</Window>
