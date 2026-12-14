@@ -292,7 +292,7 @@
             <ScrollViewer Grid.Column="2"
                           HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="16,0,0,0">
+                <StackPanel Margin="16,0,12,0">
 
                     <!-- ── Aide générale ───────────────────── -->
                     <StackPanel x:Name="GeneralHelpPanel" Spacing="16">

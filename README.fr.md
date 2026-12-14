@@ -360,6 +360,7 @@ MoviesRenamer.sln
 │   ├── InterfaceLanguageSwitchTests.cs # Liste « Langue de l'interface » et changement sans redémarrage (classe [DoNotParallelize])
 │   ├── LocalizationResourcesTests.cs # Fichiers de textes complets dans chaque langue, noms de fichiers inchangés
 │   ├── VersionWindowTests.cs        # Logo et mention TMDB dans la vraie VersionWindow (classe [DoNotParallelize])
+│   ├── DefaultFontTests.cs          # La police par défaut est bien livrée avec l'application
 │   ├── MissingApiKeyTests.cs        # Démarrage et recherche sans clé API (classe [DoNotParallelize])
 │   ├── MovieTitleLanguagesTests.cs  # Lecture du code de langue, français par défaut
 │   ├── MovieMatchFinderTests.cs     # Reconnaissance d'un film par son titre et son année
@@ -883,6 +884,7 @@ Pour les pistes audio, l'extraction commence par une ligne `[META - Audio] Film 
 | TagLibSharp | 2.3.0 | Métadonnées audio/vidéo |
 | MediaInfo.Wrapper.Core | 26.10.0 | Inspection des médias |
 | Avalonia / Avalonia.Desktop / Avalonia.Themes.Fluent | 12.2.1 | UI cross-platform |
+| Avalonia.Fonts.Inter | 12.2.1 | Police Inter embarquée, utilisée par défaut |
 
 Côté tests : MSTest 4.5.3, Moq 4.21.0, Avalonia.Headless 12.2.1.
 
@@ -986,6 +988,7 @@ Tests MSTest dans :
 - `InterfaceLanguageSwitchTests.cs` — sur les vraies fenêtres (headless) : liste « Langue de l'interface », enregistrement, boutons, badge et nombre de films traduits sans redémarrage ; classe `[DoNotParallelize]`
 - `LocalizationResourcesTests.cs` — mêmes clés et mêmes paramètres dans toutes les langues, textes des vues existants, langues audio du nom de fichier identiques quelle que soit la langue de l'interface
 - `VersionWindowTests.cs` — sur la vraie `VersionWindow` (headless), logo TMDB et mention officielle affichés à l'identique en français, anglais et espagnol ; classe `[DoNotParallelize]`
+- `DefaultFontTests.cs` — la police par défaut déclarée dans `Program.cs` désigne bien la police Inter livrée avec l'application
 - `MissingApiKeyTests.cs` — sans clé TMDB ou OMDb, `MainViewModel` démarre et la recherche signale la clé manquante ; classe `[DoNotParallelize]`
 - `MovieTitleLanguagesTests.cs` — code de langue connu, vide ou inconnu, ancien fichier de configuration sans ce champ
 - `MovieMatchFinderTests.cs` — film retrouvé par son titre et son année (*Seven* 1995), casse ignorée, année ou date absente
@@ -1094,6 +1097,7 @@ dotnet build MoviesRenamer.Avalonia
 | Fix fenêtre de ligne de commande sous Windows (2026-12-13) | Sous Windows, une fenêtre de ligne de commande vide s'ouvrait avec l'application et restait affichée jusqu'à sa fermeture : le projet était compilé comme un programme console (`OutputType` à `Exe`). Il passe à `WinExe`. Aucun message n'est perdu, le journal s'affiche dans l'application ; rien ne change sous Linux |
 | Licence GPL-3.0 et mention TMDB (2026-12-13) | Le projet n'avait pas de licence : personne n'avait le droit de le réutiliser. Il passe sous GPL-3.0 (`LICENSE`). Il manquait aussi la mention imposée par les conditions de l'API TMDB : la fenêtre Version affiche désormais le logo TMDB et la phrase officielle, en anglais dans toutes les langues. Voir [Licence](#licence) |
 | Films et auteurs anonymes (2026-12-13) | Les tests, les commentaires du code et cet historique citaient des films et des noms de groupes tirés de vrais fichiers. Ils sont remplacés par une description du cas ou par des noms inventés, sans changer ce que les tests vérifient. Restent seulement des exemples publics liés à TMDB (*Inception*, *Seven*…) |
+| Fix plantage au démarrage sans police système (2026-12-13) | Sur un poste Windows 11, l'application s'arrêtait au lancement (`Default font family name can't be null or empty`) : Avalonia n'y trouvait ni police par défaut ni police installée. La police Inter est maintenant embarquée (`Avalonia.Fonts.Inter`) et déclarée par défaut dans `Program.cs`, car `WithInterFont()` seul n'évite pas l'erreur. L'interface a donc la même police sous Windows et Linux. Si le système ne fournit aucune police, quelques symboles absents d'Inter (chevrons ▼) s'affichent comme un caractère inconnu. Inter étant un peu plus large, l'aide de la fenêtre Paramètres reçoit une marge à droite pour ne pas passer sous la barre de défilement |
 
 ---
 

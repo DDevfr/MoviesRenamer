@@ -12,6 +12,7 @@ namespace MoviesRenamer.Avalonia.Views
         [
             new("Avalonia", "12.2.1"),
             new("Avalonia.Desktop", "12.2.1"),
+            new("Avalonia.Fonts.Inter", "12.2.1"),
             new("Avalonia.Themes.Fluent", "12.2.1"),
             new("MediaInfo.Wrapper.Core", "26.10.0"),
             new("MovieCollection.OpenMovieDatabase", "4.0.4"),

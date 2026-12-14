@@ -360,6 +360,7 @@ MoviesRenamer.sln
 │   ├── InterfaceLanguageSwitchTests.cs # "Interface language" list and switching without restarting ([DoNotParallelize] class)
 │   ├── LocalizationResourcesTests.cs # Text files complete in every language, file names unchanged
 │   ├── VersionWindowTests.cs        # TMDB logo and notice in the real VersionWindow ([DoNotParallelize] class)
+│   ├── DefaultFontTests.cs          # The default font is shipped with the application
 │   ├── MissingApiKeyTests.cs        # Startup and search without an API key ([DoNotParallelize] class)
 │   ├── MovieTitleLanguagesTests.cs  # Reading the language code, French by default
 │   ├── MovieMatchFinderTests.cs     # Recognizing a movie by its title and year
@@ -883,6 +884,7 @@ For audio tracks, extraction starts with a line `[META - Audio] Movie: Productio
 | TagLibSharp | 2.3.0 | Audio/video metadata |
 | MediaInfo.Wrapper.Core | 26.10.0 | Media inspection |
 | Avalonia / Avalonia.Desktop / Avalonia.Themes.Fluent | 12.2.1 | Cross-platform UI |
+| Avalonia.Fonts.Inter | 12.2.1 | Embedded Inter font, used by default |
 
 Tests: MSTest 4.5.3, Moq 4.21.0, Avalonia.Headless 12.2.1.
 
@@ -986,6 +988,7 @@ MSTest tests in:
 - `InterfaceLanguageSwitchTests.cs` — on the real windows (headless): "Interface language" list, saving, buttons, badge and number of movies translated without restarting; `[DoNotParallelize]` class
 - `LocalizationResourcesTests.cs` — same keys and same parameters in every language, view texts that exist, audio languages of the file name identical whatever the interface language
 - `VersionWindowTests.cs` — on the real `VersionWindow` (headless), TMDB logo and official notice shown identically in French, English and Spanish; `[DoNotParallelize]` class
+- `DefaultFontTests.cs` — the default font declared in `Program.cs` is the Inter font shipped with the application
 - `MissingApiKeyTests.cs` — without a TMDB or OMDb key, `MainViewModel` starts and the search reports the missing key; `[DoNotParallelize]` class
 - `MovieTitleLanguagesTests.cs` — known, empty or unknown language code, older configuration file without this field
 - `MovieMatchFinderTests.cs` — movie found by its title and year (*Seven* 1995), case ignored, missing year or date
@@ -1094,6 +1097,7 @@ dotnet build MoviesRenamer.Avalonia
 | Fix command-line window on Windows (2026-12-13) | On Windows, an empty command-line window opened with the application and stayed until it was closed: the project was compiled as a console program (`OutputType` set to `Exe`). It is now `WinExe`. No message is lost, the log is shown in the application; nothing changes on Linux |
 | GPL-3.0 license and TMDB notice (2026-12-13) | The project had no license, so nobody was allowed to reuse it. It is now under GPL-3.0 (`LICENSE`). The notice required by the TMDB API terms was also missing: the Version window now shows the TMDB logo and the official sentence, in English in every language. See [License](#license) |
 | Anonymous movies and names (2026-12-13) | The tests, the code comments and this history mentioned movies and group names taken from real files. They are replaced with a description of the case or with invented names, without changing what the tests check. Only public examples related to TMDB remain (*Inception*, *Seven*…) |
+| Fix crash at startup without a system font (2026-12-13) | On a Windows 11 computer, the application stopped at launch (`Default font family name can't be null or empty`): Avalonia found neither a default font nor any installed font. The Inter font is now embedded (`Avalonia.Fonts.Inter`) and declared as the default in `Program.cs`, because `WithInterFont()` alone does not prevent the error. The interface therefore uses the same font on Windows and Linux. If the system provides no font, a few symbols missing from Inter (▼ chevrons) appear as an unknown character. As Inter is slightly wider, the help in the Settings window gets a right margin so that it does not run under the scroll bar |
 
 ---
 
