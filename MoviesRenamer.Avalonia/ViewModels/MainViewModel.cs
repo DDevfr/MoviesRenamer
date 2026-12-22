@@ -766,6 +766,7 @@ namespace MoviesRenamer.Avalonia.ViewModels
                 var newPath = _fileRenamer.Rename(_searchResult.FileNameInfo, _searchResult.MovieInfo);
                 _searchResult.FileNameInfo.OriginalName = newPath;
                 _searchResult.FileNameInfo.OriginalPath = Path.GetDirectoryName(newPath);
+                UseRenamedFile(newPath);
                 IsRenamed = true;
                 _logger.Log($"[BUILD - Rename] ✓ {UiTexts.LogRenamed}");
             }
@@ -777,6 +778,24 @@ namespace MoviesRenamer.Avalonia.ViewModels
             {
                 SetBusy(false);
             }
+        }
+
+        /// <summary>
+        /// Après un renommage, la liste "Fichiers d'origine" et la prochaine recherche doivent
+        /// porter sur le nouveau nom : l'ancien n'existe plus dans le répertoire.
+        /// </summary>
+        private void UseRenamedFile(string newPath)
+        {
+            if (_selectedFilePaths.Count == 0 || FilesCollection.Count == 0)
+                return;
+
+            _selectedFilePaths[0] = newPath;
+            FilesCollection[0] = new FileEntryViewModel
+            {
+                FileName = Path.GetFileName(newPath),
+                FullPath = newPath,
+                SizeInBytes = FilesCollection[0].SizeInBytes
+            };
         }
 
         private void ClearSearchResult()

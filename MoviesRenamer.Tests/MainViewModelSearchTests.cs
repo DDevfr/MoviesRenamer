@@ -157,4 +157,31 @@ public class MainViewModelSearchTests
             Assert.IsFalse(viewModel.IsRenamed);
         });
     }
+
+    [TestMethod]
+    public void Search_AfterRename_UsesRenamedFile()
+    {
+        WithMovieFile(path =>
+        {
+            //Arrange
+            var searchService = new Mock<IMovieSearchService>();
+            searchService.Setup(service => service.SearchAsync(It.IsAny<string>()))
+                .Returns((string filePath) => Task.FromResult(ResultFor(filePath, "Exemple 2")));
+            var viewModel = new MainViewModel(searchServiceFactory: () => searchService.Object);
+            viewModel.AddFiles([path]);
+            viewModel.SearchCommand.Execute(null);
+            viewModel.RenameCommand.Execute(null);
+            Assert.IsTrue(viewModel.IsRenamed);
+            var renamedPath = Directory.GetFiles(Path.GetDirectoryName(path)!).Single();
+            Assert.AreNotEqual(path, renamedPath);
+
+            //Act
+            viewModel.SearchCommand.Execute(null);
+
+            //Assert
+            searchService.Verify(service => service.SearchAsync(renamedPath), Times.Once);
+            Assert.AreEqual(renamedPath, viewModel.FilesCollection[0].FullPath);
+            Assert.AreEqual(Path.GetFileName(renamedPath), viewModel.FilesCollection[0].FileName);
+        });
+    }
 }

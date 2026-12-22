@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Globalization;
-using Avalonia;
 using Avalonia.Controls;
 using MoviesRenamer.Avalonia.Localization;
 using MoviesRenamer.Core;
