@@ -1,0 +1,420 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MoviesRenamer.Avalonia.ViewModels"
+             xmlns:views="using:MoviesRenamer.Avalonia.Views"
+             x:Class="MoviesRenamer.Avalonia.Views.SeriesView"
+             x:DataType="vm:AppModeViewModel">
+
+    <!-- Couleurs des lignes : dans un DataTemplate, une couleur posée sur l'élément passe après celle du style CodeText -->
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Muted">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.NewName">
+            <Setter Property="Foreground" Value="{DynamicResource TextRenamedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.Error">
+            <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.Badge">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Grid.Excluded">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Path.RowIcon">
+            <Setter Property="Width"             Value="12" />
+            <Setter Property="Height"            Value="12" />
+            <Setter Property="Stroke"            Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="StrokeThickness"   Value="1.4" />
+            <Setter Property="StrokeLineCap"     Value="Round" />
+            <Setter Property="StrokeJoin"        Value="Round" />
+        </Style>
+        <Style Selector="Button:pointerover Path.RowIcon">
+            <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="TextBox.NameEditor">
+            <Setter Property="FontFamily"   Value="Courier New,monospace" />
+            <Setter Property="FontSize"     Value="12" />
+            <Setter Property="MinHeight"    Value="28" />
+            <Setter Property="Padding"      Value="8,5" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Layout : fichiers | épisodes (une seule liste à deux colonnes) / barre / journal -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{Binding Series.EpisodesRowHeight, Mode=TwoWay}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="{Binding Series.ActivityLogRowHeight, Mode=TwoWay}" />
+        </Grid.RowDefinitions>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 0 — ORIGINAL FILES | EPISODES FOUND
+        ══════════════════════════════════════════════════════ -->
+        <Border Grid.Row="0"
+                Margin="20,16,20,0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                BoxShadow="0 4 20 0 #33000000"
+                DragDrop.AllowDrop="True"
+                DragDrop.DragEnter="Episodes_OnDragEnter"
+                DragDrop.DragOver="Episodes_OnDragOver"
+                DragDrop.DragLeave="Episodes_OnDragLeave"
+                DragDrop.Drop="Episodes_OnDrop"
+                Classes.DragOver="{Binding Series.IsDragOver}">
+            <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+                <!-- En-têtes des deux colonnes -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceElevatedBrush}"
+                        CornerRadius="10,10,0,0"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Height="42">
+                    <Grid ColumnDefinitions="*,1,*">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="16,0">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="3" Height="16" CornerRadius="2" Background="#F5A623" />
+                                <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.OriginalFilesTitle}" />
+                                <views:ModeSelector Margin="6,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Classes="CodeText"
+                                       Text="{Binding Series.CommonDirectory}"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="11"
+                                       Margin="20,0,0,0"
+                                       TextWrapping="NoWrap"
+                                       TextTrimming="CharacterEllipsis"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{Binding Series.CommonDirectory}" />
+                        </Grid>
+
+                        <Border Grid.Column="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <Grid Grid.Column="2" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="16,0">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="3" Height="16" CornerRadius="2" Background="#2ECC71" />
+                                <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.EpisodesFoundTitle}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Classes="SectionLabel"
+                                       Margin="0,0,10,0"
+                                       IsVisible="{Binding Series.HasResult}"
+                                       Text="{Binding Series.FoundCountBadge}"
+                                       ToolTip.Tip="{Binding Series.FoundCountText}" />
+                            <Border Grid.Column="3"
+                                    IsVisible="{Binding Series.HasResult}"
+                                    Background="{DynamicResource SurfaceBorderBrush}"
+                                    CornerRadius="10"
+                                    Padding="10,3"
+                                    VerticalAlignment="Center">
+                                <TextBlock Classes="SectionLabel" Text="{Binding Series.ProviderBadge}" />
+                            </Border>
+                            <Button Grid.Column="4"
+                                    Classes="CinemaButton Teal"
+                                    Height="28"
+                                    MinWidth="0"
+                                    FontSize="11"
+                                    Margin="10,0,0,0"
+                                    IsVisible="{Binding Series.CanChooseAnotherSeries}"
+                                    Content="{DynamicResource Txt.ChooseAnotherSeriesButton}"
+                                    Command="{Binding Series.ToggleCandidatesCommand}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Autres séries possibles -->
+                <Border Grid.Row="1"
+                        IsVisible="{Binding Series.IsCandidatesPanelOpen}"
+                        Margin="16,10,16,4"
+                        Background="{DynamicResource AppBgBrush}"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Series.CandidateGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SeriesCandidateGroupViewModel">
+                                    <StackPanel>
+                                        <TextBlock Classes="SectionLabel" Margin="10,8,10,4" Text="{Binding SearchedName}" />
+                                        <ItemsControl ItemsSource="{Binding Candidates}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SeriesCandidateViewModel">
+                                                    <Button Classes="CandidateItem"
+                                                            Classes.CandidateItemSelected="{Binding IsSelected}"
+                                                            Height="36"
+                                                            HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Left"
+                                                            VerticalContentAlignment="Center"
+                                                            Command="{Binding $parent[views:SeriesView].((vm:AppModeViewModel)DataContext).Series.SelectSeriesCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Classes="CodeText"
+                                                                   Text="{Binding DisplayText}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Erreur qui concerne toute la recherche -->
+                <TextBlock Grid.Row="2"
+                           Classes="CodeText"
+                           IsVisible="{Binding Series.HasSearchError}"
+                           Margin="16,10,16,4"
+                           Foreground="{DynamicResource AccentRedBrush}"
+                           Text="{Binding Series.SearchErrorMessage}" />
+
+                <!-- Une ligne par fichier : les deux colonnes ont toujours la même hauteur -->
+                <ScrollViewer Grid.Row="3"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Series.Rows}" IsEnabled="{Binding !Series.IsBusy}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EpisodeRowViewModel">
+                                <Border BorderBrush="{DynamicResource SurfaceBorderBrush}" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="*,1,*" MinHeight="52">
+
+                                        <!-- Fichier d'origine -->
+                                        <Grid Grid.Column="0"
+                                              ColumnDefinitions="*,Auto"
+                                              Margin="16,6"
+                                              Classes.Excluded="{Binding IsExcluded}">
+                                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Classes="CodeText" Text="{Binding File.FileName}" />
+                                                <TextBlock Classes="CodeText Muted"
+                                                           Text="{Binding File.DirectoryPath}"
+                                                           FontSize="10"
+                                                           TextWrapping="NoWrap"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding File.DirectoryPath}"
+                                                           IsVisible="{Binding File.ShowDirectorySubtitle}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       Classes="CodeText Muted"
+                                                       Text="{Binding File.SizeDisplay}"
+                                                       Margin="12,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Grid.Column="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                                        <!-- Épisode trouvé -->
+                                        <Grid Grid.Column="2" ColumnDefinitions="*,Auto,Auto" Margin="16,6,10,6">
+                                            <StackPanel Grid.Column="0"
+                                                        Spacing="2"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding ShowsMatch}">
+                                                <TextBlock Classes="CodeText Muted"
+                                                           FontSize="11"
+                                                           Text="{Binding EpisodeDisplay}"
+                                                           IsVisible="{Binding HasEpisode}" />
+                                                <TextBlock Classes="CodeText NewName"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding NewFileName}"
+                                                           IsVisible="{Binding HasNewName}" />
+                                                <TextBlock Classes="CodeText Error"
+                                                           Text="{Binding ErrorMessage}"
+                                                           IsVisible="{Binding ShowsError}" />
+
+                                                <!-- Saisie du nom, l'extension reste fixe -->
+                                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsEditing}">
+                                                    <TextBox Grid.Column="0"
+                                                             Classes="NameEditor"
+                                                             Text="{Binding EditedName}">
+                                                        <TextBox.KeyBindings>
+                                                            <KeyBinding Gesture="Enter" Command="{Binding ConfirmNameCommand}" />
+                                                            <KeyBinding Gesture="Escape" Command="{Binding CancelNameCommand}" />
+                                                        </TextBox.KeyBindings>
+                                                    </TextBox>
+                                                    <TextBlock Grid.Column="1"
+                                                               Classes="CodeText Muted"
+                                                               Margin="6,0,0,0"
+                                                               VerticalAlignment="Center"
+                                                               Text="{Binding Extension}" />
+                                                </Grid>
+                                                <TextBlock Classes="CodeText Error"
+                                                           FontSize="11"
+                                                           Text="{Binding EditError}"
+                                                           IsVisible="{Binding HasEditError}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="0"
+                                                       Classes="CodeText Muted"
+                                                       VerticalAlignment="Center"
+                                                       Text="{DynamicResource Txt.ExcludedFromRenaming}"
+                                                       IsVisible="{Binding IsExcluded}" />
+                                            <TextBlock Grid.Column="0"
+                                                       Classes="CodeText Muted"
+                                                       VerticalAlignment="Center"
+                                                       Text="{DynamicResource Txt.SearchAgainForFile}"
+                                                       IsVisible="{Binding IsSearchNeeded}" />
+
+                                            <Panel Grid.Column="1" IsVisible="{Binding ShowsMatch}">
+                                                <Border CornerRadius="10"
+                                                        Padding="10,3"
+                                                        Margin="12,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding !IsEditing}"
+                                                        Classes.StatusRenamed="{Binding IsRenamed}"
+                                                        Classes.StatusPending="{Binding IsPending}"
+                                                        Classes.StatusError="{Binding HasError}">
+                                                    <TextBlock Classes="SectionLabel Badge"
+                                                               Text="{Binding StatusText}" />
+                                                </Border>
+                                            </Panel>
+
+                                            <!-- Boutons de la ligne -->
+                                            <StackPanel Grid.Column="2"
+                                                        Orientation="Horizontal"
+                                                        Margin="8,0,0,0"
+                                                        VerticalAlignment="Center">
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding ConfirmNameCommand}"
+                                                        IsVisible="{Binding IsEditing}"
+                                                        AutomationProperties.Name="{DynamicResource Txt.ConfirmNameTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.ConfirmNameTip}">
+                                                    <Path Classes="RowIcon" Data="M2,6.5 L5,9.5 L10.5,3" />
+                                                </Button>
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding CancelNameCommand}"
+                                                        IsVisible="{Binding IsEditing}"
+                                                        AutomationProperties.Name="{DynamicResource Txt.CancelNameTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.CancelNameTip}">
+                                                    <Path Classes="RowIcon" Data="M1.5,6 A4.5,4.5 0 1 0 10.5,6 A4.5,4.5 0 1 0 1.5,6 M2.8,2.8 L9.2,9.2" />
+                                                </Button>
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding UseAutomaticNameCommand}"
+                                                        IsVisible="{Binding CanUseAutomaticName}"
+                                                        AutomationProperties.Name="{DynamicResource Txt.AutomaticNameTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.AutomaticNameTip}">
+                                                    <Path Classes="RowIcon" Data="M3,4 A4.2,4.2 0 1 1 2,7 M3,1 L3,4 L6,4" />
+                                                </Button>
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding EditNameCommand}"
+                                                        IsVisible="{Binding CanEditName}"
+                                                        Click="EditName_OnClick"
+                                                        AutomationProperties.Name="{DynamicResource Txt.EditNameTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.EditNameTip}">
+                                                    <Path Classes="RowIcon" Data="M2,10 L2.6,7.4 L8.6,1.4 L10.6,3.4 L4.6,9.4 Z M7.2,2.8 L9.2,4.8" />
+                                                </Button>
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding ToggleExclusionCommand}"
+                                                        IsVisible="{Binding !IsExcluded}"
+                                                        AutomationProperties.Name="{DynamicResource Txt.ExcludeTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.ExcludeTip}">
+                                                    <Path Classes="RowIcon" Data="M2,2 L10,10 M10,2 L2,10" />
+                                                </Button>
+                                                <Button Classes="PanelToggle"
+                                                        Command="{Binding ToggleExclusionCommand}"
+                                                        IsVisible="{Binding IsExcluded}"
+                                                        AutomationProperties.Name="{DynamicResource Txt.RestoreTip}"
+                                                        ToolTip.Tip="{DynamicResource Txt.RestoreTip}">
+                                                    <Path Classes="RowIcon" Data="M5,2 L2,5 L5,8 M2,5 L8,5 A2.5,2.5 0 0 1 8,10 L6,10" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="3"
+                           Classes="CodeText"
+                           Text="{DynamicResource Txt.SeriesDropHint}"
+                           IsVisible="{Binding !Series.HasRows}"
+                           IsHitTestVisible="False"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 1 — BARRE DE REDIMENSIONNEMENT
+        ══════════════════════════════════════════════════════ -->
+        <GridSplitter Grid.Row="1"
+                      Height="16"
+                      Margin="20,0"
+                      ResizeDirection="Rows"
+                      Background="Transparent"
+                      IsEnabled="{Binding Series.IsActivityLogExpanded}"
+                      ToolTip.Tip="{DynamicResource Txt.SeriesSplitterTip}" />
+        <Border Grid.Row="1"
+                Width="40"
+                Height="3"
+                CornerRadius="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                IsVisible="{Binding Series.IsActivityLogExpanded}"
+                Background="{DynamicResource SurfaceBorderBrush}" />
+
+        <!-- ══════════════════════════════════════════════════════
+             ROW 2 — ACTIVITY LOG (même journal que l'écran Films)
+        ══════════════════════════════════════════════════════ -->
+        <Border Grid.Row="2"
+                Margin="20,0,20,20"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                BoxShadow="0 4 20 0 #33000000">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SurfaceElevatedBrush}"
+                        CornerRadius="10,10,0,0"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,0"
+                        Height="42">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="3" Height="16" CornerRadius="2" Background="#4A9EFF" />
+                            <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.ActivityLogTitle}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="CinemaButton Teal"
+                                Height="30"
+                                MinWidth="0"
+                                FontSize="11"
+                                Focusable="False"
+                                Content="{DynamicResource Txt.CopyButton}"
+                                ToolTip.Tip="{DynamicResource Txt.CopyTip}"
+                                Command="{Binding Movies.CopyLogsCommand}" />
+                        <Button Grid.Column="2"
+                                Classes="PanelToggle"
+                                Margin="6,0,0,0"
+                                Focusable="False"
+                                Content="{Binding Series.ActivityLogToggleIcon}"
+                                ToolTip.Tip="{DynamicResource Txt.ActivityLogToggleTip}"
+                                Command="{Binding Series.ToggleActivityLogCommand}" />
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding Series.IsActivityLogExpanded}">
+                    <SelectableTextBlock x:Name="LogSelectableText"
+                                         Classes="LogText"
+                                         Text="{Binding Movies.LogsText}"
+                                         Padding="16,12" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

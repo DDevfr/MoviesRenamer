@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using MoviesRenamer.Core.Interfaces;
+﻿using MoviesRenamer.Core.Interfaces;
 using MoviesRenamer.Core.Localization;
 
 namespace MoviesRenamer.Core;
@@ -20,22 +19,7 @@ public class FileRenamer(IBuildFileName buildFileName, ILogger? logger = null) :
                 string.Format(CoreTexts.FileToRenameNotFound, fileNameInformation.OriginalName),
                 fileNameInformation.OriginalName);
 
-        // Caractere non gerer par windows dans les noms de fichier : \/:*?"<>|
-        var nameNormalizedForWindows = buildFileName.Build(movieInformation)
-            ?.Replace(":", " - ")
-            .Replace("?", "")
-            .Replace("/", " - ")
-            .Replace(@"\", " - ")
-            .Replace(@"""", "'")
-            .Replace("*", ".")
-            .Replace("<", "(")
-            .Replace(">", ")")
-            .Replace("|", "-");
-        var newName = $"{nameNormalizedForWindows}{fileNameInformation.Extension}";
-
-        // Remplacement des doublement ou plus de " " par un seul blanc
-        newName = Regex.Replace(newName, @"\s{2,}", " ");
-        newName = newName.Trim();
+        var newName = FileNameSanitizer.Sanitize(buildFileName.Build(movieInformation), fileNameInformation.Extension);
 
         logger?.Log($"[BUILD] {string.Format(CoreTexts.NewName, newName)}");
         var newPath = Path.Combine(fileNameInformation.OriginalPath, newName);

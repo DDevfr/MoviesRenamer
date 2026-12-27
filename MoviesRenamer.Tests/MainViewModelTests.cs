@@ -51,7 +51,6 @@ namespace MoviesRenamer.Tests
             viewModel.AddFiles([file1, file2]);
 
             //Assert
-            Assert.AreEqual(2, viewModel.FilesCollection.Count);
             CollectionAssert.AreEquivalent(
                 new[] { "movie1.mkv", "movie2.mp4" },
                 viewModel.FilesCollection.Select(f => f.FileName).ToArray());
@@ -64,9 +63,9 @@ namespace MoviesRenamer.Tests
             var viewModel = new MainViewModel();
             var firstFile = CreateTempFile("first.mkv");
             var secondFile = CreateTempFile("second.mkv");
+            viewModel.AddFiles([firstFile]);
 
             //Act
-            viewModel.AddFiles([firstFile]);
             viewModel.AddFiles([secondFile]);
 
             //Assert
@@ -125,18 +124,30 @@ namespace MoviesRenamer.Tests
         }
 
         [TestMethod]
-        public void OnFilesDropped_WithIgnoredFoldersOrUnsupportedFiles_LogsWarningInLogsCollection()
+        public void OnFilesDropped_WithIgnoredFolder_LogsIt()
         {
             //Arrange
             var viewModel = new MainViewModel();
-            var droppedFile = CreateTempFile("dropped.mkv");
-            var droppedResult = new DroppedFilesResult([droppedFile], IgnoredFolderCount: 1, IgnoredUnsupportedFileCount: 2);
+            var droppedResult = new DroppedFilesResult([CreateTempFile("dropped.mkv")], IgnoredFolderCount: 1, IgnoredUnsupportedFileCount: 0);
 
             //Act
             viewModel.OnFilesDropped(droppedResult);
 
             //Assert
             Assert.IsTrue(viewModel.LogsCollection.Any(log => log.Contains('1') && log.Contains("dossier")));
+        }
+
+        [TestMethod]
+        public void OnFilesDropped_WithUnsupportedFiles_LogsThem()
+        {
+            //Arrange
+            var viewModel = new MainViewModel();
+            var droppedResult = new DroppedFilesResult([CreateTempFile("dropped.mkv")], IgnoredFolderCount: 0, IgnoredUnsupportedFileCount: 2);
+
+            //Act
+            viewModel.OnFilesDropped(droppedResult);
+
+            //Assert
             Assert.IsTrue(viewModel.LogsCollection.Any(log => log.Contains('2') && log.Contains("non supporté")));
         }
 
@@ -155,7 +166,6 @@ namespace MoviesRenamer.Tests
         [TestMethod]
         public void Constructor_NoStoredRatio_UsesDefaultRowHeights()
         {
-            //Arrange
             //Act
             var viewModel = CreateViewModelWithStoredRatio(null, out _);
 
@@ -167,7 +177,6 @@ namespace MoviesRenamer.Tests
         [TestMethod]
         public void Constructor_StoredRatio_AppliesItToRowHeights()
         {
-            //Arrange
             //Act
             var viewModel = CreateViewModelWithStoredRatio(0.25, out _);
 
@@ -184,28 +193,60 @@ namespace MoviesRenamer.Tests
 
             //Act
             viewModel.MovieMatchRowHeight = new GridLength(450, GridUnitType.Star);
-            viewModel.ActivityLogRowHeight = new GridLength(150, GridUnitType.Star);
 
             //Assert
             Assert.AreEqual(new GridLength(450, GridUnitType.Star), viewModel.MovieMatchRowHeight);
+        }
+
+        [TestMethod]
+        public void ActivityLogRowHeight_SetStarValue_IsKept()
+        {
+            //Arrange
+            var viewModel = CreateViewModelWithStoredRatio(null, out _);
+
+            //Act
+            viewModel.ActivityLogRowHeight = new GridLength(150, GridUnitType.Star);
+
+            //Assert
             Assert.AreEqual(new GridLength(150, GridUnitType.Star), viewModel.ActivityLogRowHeight);
         }
 
         [TestMethod]
-        public void MovieMatchRowHeight_PanelCollapsed_ReturnsAutoAndIgnoresSetter()
+        public void MovieMatchRowHeight_PanelCollapsed_IsAuto()
+        {
+            //Arrange
+            var viewModel = CreateViewModelWithStoredRatio(null, out _);
+
+            //Act
+            viewModel.IsMovieMatchPanelExpanded = false;
+
+            //Assert
+            Assert.AreEqual(GridLength.Auto, viewModel.MovieMatchRowHeight);
+        }
+
+        [TestMethod]
+        public void MovieMatchRowHeight_SetWhileCollapsed_IsIgnored()
         {
             //Arrange
             var viewModel = CreateViewModelWithStoredRatio(null, out _);
             viewModel.IsMovieMatchPanelExpanded = false;
+            viewModel.MovieMatchRowHeight = new GridLength(450, GridUnitType.Star);
 
             //Act
-            viewModel.MovieMatchRowHeight = new GridLength(450, GridUnitType.Star);
-            var collapsedHeight = viewModel.MovieMatchRowHeight;
             viewModel.IsMovieMatchPanelExpanded = true;
 
             //Assert
-            Assert.AreEqual(GridLength.Auto, collapsedHeight);
             Assert.AreEqual(new GridLength(2, GridUnitType.Star), viewModel.MovieMatchRowHeight);
+        }
+
+        [TestMethod]
+        public void CanResizePanels_BothPanelsExpanded_IsTrue()
+        {
+            //Act
+            var viewModel = CreateViewModelWithStoredRatio(null, out _);
+
+            //Assert
+            Assert.IsTrue(viewModel.CanResizePanels);
         }
 
         [TestMethod]
@@ -213,13 +254,11 @@ namespace MoviesRenamer.Tests
         {
             //Arrange
             var viewModel = CreateViewModelWithStoredRatio(null, out _);
-            var bothExpanded = viewModel.CanResizePanels;
 
             //Act
             viewModel.IsActivityLogPanelExpanded = false;
 
             //Assert
-            Assert.IsTrue(bothExpanded);
             Assert.IsFalse(viewModel.CanResizePanels);
         }
 

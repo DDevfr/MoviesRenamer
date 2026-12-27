@@ -32,7 +32,7 @@ Prérequis Linux : `libmms0 libzen0t64` (`libmediainfo.so` vient du paquet NuGet
 ## Règles d'architecture
 
 - **Logique métier dans Core uniquement.** Le code-behind Avalonia (`*.axaml.cs`) se limite à la glue UI ; la ViewModel délègue à Core ou à `MoviesRenamer.Avalonia/Services/`.
-- Un nouveau provider de métadonnées implémente `IMovieApi` et s'ajoute à la sélection faite dans `MainViewModel.BuildSearchService()`. Les settings sont relus à chaque recherche : ne pas les mettre en cache.
+- Un nouveau provider de métadonnées implémente `IMovieApi` et s'ajoute à la sélection faite dans `MainViewModel.BuildSearchService()` ; pour les séries, il implémente `ISeriesApi` et s'ajoute dans `SeriesSearchServiceFactory`. Les settings sont relus à chaque recherche : ne pas les mettre en cache.
 - Les trois extracteurs (`AudioTrackExtractor`, `VideoCodecExtractor`, `VideoResolutionExtractor`) partagent une seule `MediaInfoSession` : ne jamais rouvrir le fichier dans un extracteur.
 - Les chemins non-ASCII sous Linux passent par `MediaInfoPathHelper` (lien symbolique temporaire).
 - Les extensions vidéo supportées ne sont définies qu'à un seul endroit : `Services/SupportedVideoFileTypes.cs`.
@@ -62,7 +62,7 @@ Garder la proportion : pas d'interface ni d'abstraction pour un simple modèle d
 
 - **Aucun texte affiché en dur** (vue, message d'erreur, journal) : il va dans `MoviesRenamer.Core/Localization/CoreTexts.resx` ou `MoviesRenamer.Avalonia/Localization/UiTexts.resx` (anglais, langue de repli) **et** dans les `.fr.resx` et `.es.resx` voisins, avec la même clé. `LocalizationResourcesTests` échoue en cas d'oubli.
 - En C# : `CoreTexts.Cle` / `UiTexts.Cle`, avec `string.Format` pour les paramètres (classes générées à la compilation, ne pas créer de `Designer.cs`). Dans une vue : `{DynamicResource Txt.Cle}`, jamais `x:Static`, qui ne suivrait pas un changement de langue.
-- Un texte calculé par la ViewModel doit être relu dans `MainViewModel.ApplyInterfaceLanguage()`.
+- Un texte calculé par la ViewModel doit être relu dans `MainViewModel.ApplyInterfaceLanguage()` (écran Films) ou `SeriesViewModel.ApplySettings()` (écran Séries).
 - Un texte qui cite un bouton ou une carte emploie son libellé dans la langue concernée (« Film trouvé », "Movie Match").
 - Les préfixes du journal (`[META - Audio]`) et tout ce qui entre dans un **nom de fichier** (langues audio, genres OMDb) ne se traduisent pas.
 
@@ -73,10 +73,13 @@ Garder la proportion : pas d'interface ni d'abstraction pour un simple modèle d
 ## Tests
 
 - MSTest avec le motif `//Arrange`, `//Act`, `//Assert`. Pour un nouveau test, nommer la méthode `Methode_Contexte_ResultatAttendu` (ex. `Rename_TitleWithForbiddenWindowsCharacters_AreAllSanitized`).
-- La parallélisation est activée au niveau méthode ; une classe qui instancie un vrai `MainViewModel` doit porter `[DoNotParallelize]`.
+- **Un test = une action et un comportement.** Un seul `//Act`, aucun `Assert` avant l'action, ni condition ni boucle. Plusieurs `Assert` sont permis s'ils décrivent le même résultat ; deux étapes à vérifier font deux tests.
+- `[DataRow]` sert à vérifier une même règle sur plusieurs valeurs. Des lignes qui vérifient des règles différentes se séparent en plusieurs tests.
+- Pas de redondance : les variantes d'une règle se testent dans la classe de tests de cette règle, et l'appelant garde un seul test de branchement. Avant de retirer un test, vérifier qu'un autre échoue quand on casse la règle.
+- La parallélisation est activée au niveau méthode ; une classe qui instancie un vrai `MainViewModel`, change `SettingsManager.PathOverride` ou ouvre un fichier avec MediaInfo doit porter `[DoNotParallelize]`. Les options de MediaInfo sont globales à la bibliothèque native : deux sessions en parallèle font planter le processus.
 - Les tests ne doivent jamais dépendre du fichier de config de la machine : `AvaloniaTestSetup` force `SettingsManager.PathOverride` sur `MoviesRenamer.Tests/AppSettings.json`.
 - Les textes attendus sont en français : `AvaloniaTestSetup` en fait la langue par défaut. Pour tester une autre langue, fixer `CultureInfo.CurrentUICulture` dans le test.
-- Les tests qui touchent le disque travaillent dans `Directory.CreateTempSubdirectory()` et nettoient dans un `finally`.
+- Les tests qui touchent le disque travaillent dans `Directory.CreateTempSubdirectory()` et nettoient dans un `finally` ou un `[TestCleanup]`. Pour un fichier de configuration temporaire, utiliser `TestSettingsFile.Run`.
 
 ## Style
 

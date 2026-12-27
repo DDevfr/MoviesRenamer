@@ -66,18 +66,25 @@ public class TrackLanguageConflictResolverTests
     }
 
     [TestMethod]
-    [DataRow("Français", "Québécois", true)]
-    [DataRow("Québécois", "Français", true)]
-    [DataRow("Anglais", "Anglais", true)]
-    [DataRow("Français", "Anglais", false)]
-    public void AreSameLanguageFamily_LanguagePair_ReturnsExpected(string first, string second, bool expected)
+    [DataRow("Français", "Québécois")]
+    [DataRow("Québécois", "Français")]
+    [DataRow("Anglais", "Anglais")]
+    public void AreSameLanguageFamily_SameLanguageOrFrenchVariants_ReturnsTrue(string first, string second)
     {
-        //Arrange
-
         //Act
         var sameFamily = TrackLanguageConflictResolver.AreSameLanguageFamily(first, second);
 
         //Assert
-        Assert.AreEqual(expected, sameFamily);
+        Assert.IsTrue(sameFamily);
+    }
+
+    [TestMethod]
+    public void AreSameLanguageFamily_DifferentLanguages_ReturnsFalse()
+    {
+        //Act
+        var sameFamily = TrackLanguageConflictResolver.AreSameLanguageFamily("Français", "Anglais");
+
+        //Assert
+        Assert.IsFalse(sameFamily);
     }
 }

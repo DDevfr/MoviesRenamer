@@ -44,6 +44,7 @@ Cross-platform video file renaming tool with a single Avalonia user interface fo
   - [NuGet dependencies](#nuget-dependencies)
 - [Action guide](#action-guide)
   - [Workflow](#workflow)
+- [Series mode](#series-mode)
 - [Format tokens](#format-tokens)
 - [Tests](#tests)
 - [Troubleshooting](#troubleshooting)
@@ -60,6 +61,7 @@ Cross-platform video file renaming tool. The user selects video files, the appli
 - **Two metadata sources**: TMDB (The Movie Database) or OMDb (Open Movie Database — IMDB data), selectable in Settings without restarting
 - **Title language**: French, English, Spanish, Italian or German, chosen in Settings; also applies to genres and to director and actor names (TMDB only) — see [IMovieApi interface](#imovieapi-interface)
 - **Movie candidate selection**: the "Movie Match" card shows the best candidate found and lets you pick another movie (title, year, director) from the provider's results before renaming — see [Choosing the movie candidate](#choosing-the-movie-candidate)
+- **Series mode**: a **Movies | Series** selector, to the right of the "Original Files" title, switches to renaming the episodes of a series — one row per file with the episode found next to it, the whole list renamed in one click, a file excluded or its name edited on the row, and a name format specific to series — see [Series mode](#series-mode)
 - **Loading files**: **Open** button (native picker) or **drag and drop** from the OS file explorer onto the "Original Files" panel (folders and non-video extensions are ignored and counted in the log) — see [File drag and drop](#file-drag-and-drop)
 - **Search status**: the "Movie Match" card distinguishes three states — `○ Pending`, `✓ Renamed` and `✗ Not found` (the provider returned no candidate, or the search failed: missing or invalid API key, network…; the error message is shown under the badge)
 - **Name cleanup**: regex parsing to extract the title and year from names such as `Inception.2010.1080p.BluRay.mkv`
@@ -275,11 +277,16 @@ MoviesRenamer.sln
 ├── MoviesRenamer.Core/              # Shared business logic (net10.0)
 │   ├── Interfaces/
 │   │   ├── IAudioTrackExtractor.cs
+│   │   ├── IBuildEpisodeFileName.cs # Builds the name of an episode
 │   │   ├── IBuildFileName.cs
 │   │   ├── IConfigProvider.cs
+│   │   ├── IEpisodeFileNameParser.cs
+│   │   ├── IEpisodeRenamer.cs
 │   │   ├── IFileNameCleaner.cs
 │   │   ├── ILogger.cs
 │   │   ├── IMovieApi.cs             # Interface shared by the TMDB and OMDb providers
+│   │   ├── ISeriesApi.cs            # Interface shared by the TMDB and OMDb series providers
+│   │   ├── ISeriesSearchService.cs
 │   │   ├── IVideoCodecExtractor.cs
 │   │   └── IVideoResolutionExtractor.cs
 │   ├── Localization/                # CoreTexts.resx (English, fallback), .fr.resx, .es.resx: log and error texts
@@ -295,6 +302,21 @@ MoviesRenamer.sln
 │   ├── FileNameCleaner.cs           # Regex cleanup (title, year, extension)
 │   ├── BuildFileName.cs             # Builds the formatted name (tokens)
 │   ├── FileRenamer.cs               # Physical rename on disk
+│   ├── FileNameSanitizer.cs        # Characters forbidden in a file name (movies and series)
+│   ├── Series/                      # Series mode
+│   │   ├── EpisodeMarkerDetector.cs    # Season and episode(s) in a file name (S01E05, 1x05, Season 1 Episode 5)
+│   │   ├── EpisodeFileNameParser.cs    # Series, year, season and episode(s) of a file
+│   │   ├── EpisodeFile.cs              # Model — what the file name says
+│   │   ├── EpisodeFileSorter.cs        # Sorts files by series, season, then episode
+│   │   ├── SeriesInformation.cs        # Models — series and episode
+│   │   ├── SeriesMatchFinder.cs        # Series that best matches the file name
+│   │   ├── TmdbSeriesApi.cs            # TMDB client for series (implements ISeriesApi)
+│   │   ├── OmdbSeriesApi.cs            # OMDb/IMDB client for series (implements ISeriesApi)
+│   │   ├── SeriesSearchService.cs      # Orchestration: files → series → seasons → episodes → names
+│   │   ├── SeriesSearchResult.cs       # Models — result per file and per series
+│   │   ├── SeriesFileFormat.cs         # Default episode format
+│   │   ├── BuildEpisodeFileName.cs     # Builds the name of an episode (tokens)
+│   │   └── EpisodeRenamer.cs           # Renames the list on disk
 │   ├── AudioTrackExtractor.cs       # Audio track/language extraction (MediaInfo + TagLib) + VideoLanguage class
 │   ├── AudioTrackMetadata.cs        # Audio track fields read by MediaInfo (Title, Language/String, Language/String3, Default)
 │   ├── AudioTrackExclusionRules.cs  # Excluded tracks: commentary and audio description (AD, Audio Description, Vidéodescription…)
@@ -323,15 +345,25 @@ MoviesRenamer.sln
 │   ├── Localization/                # UiTexts.resx (English, fallback), .fr.resx, .es.resx: window and ViewModel texts
 │   ├── Views/
 │   │   ├── MainWindow.axaml(.cs)    # Main window (MVVM)
+│   │   ├── SeriesView.axaml(.cs)       # Series screen: files on the left, episodes on the right
+│   │   ├── ModeSelector.axaml(.cs)     # Movies | Series selector
 │   │   ├── SettingsWindow.axaml(.cs)# Settings
 │   │   └── VersionWindow.axaml(.cs) # About
 │   ├── ViewModels/
+│   │   ├── AppModeViewModel.cs         # Displayed mode and commands of the header buttons
+│   │   ├── SeriesViewModel.cs          # State of the Series screen
+│   │   ├── EpisodeRowViewModel.cs      # One row: file and episode, exclusion, name editing
+│   │   ├── SeriesCandidateViewModel.cs # Series offered by "Choose another series"
+│   │   ├── ObservableViewModel.cs      # Base of the Series mode ViewModels
 │   │   └── MainViewModel.cs         # Main ViewModel + RelayCommand + FileEntryViewModel / MovieCandidateItemViewModel
 │   ├── Services/
 │   │   ├── DroppedFilesExtractor.cs # Drag and drop: IDataTransfer -> valid video paths + ignored item counters
 │   │   ├── InterfaceLanguageService.cs # IInterfaceLanguageService: applies the interface language to the whole application
 │   │   ├── PanelSplitLayout.cs      # Movie Match / Activity Log height split (Star weights, default 2*/1.3*, bounds, Reset)
 │   │   ├── PanelSplitStore.cs       # IPanelSplitStore + SettingsPanelSplitStore: proportion remembered in the settings (when the option is checked)
+│   │   ├── AppModeStore.cs             # IAppModeStore + SettingsAppModeStore: last mode used
+│   │   ├── SeriesSearchServiceFactory.cs # Assembles the series search from the settings
+│   │   ├── VideoFilePicker.cs          # File picker of Series mode
 │   │   └── SupportedVideoFileTypes.cs# Single source of video extensions (Open picker + drag & drop filtering)
 │   ├── ObservableCollectionLogger.cs# Logger bound to the log ObservableCollection
 │   ├── GlobalUsings.cs
@@ -341,8 +373,9 @@ MoviesRenamer.sln
 ├── MoviesRenamer.Tests/             # MSTest unit tests (net10.0)
 │   ├── FileNameCleanerTests.cs
 │   ├── AudioTrackExtractorTests.cs
-│   ├── AudioTrackExtractorFileTests.cs # Detection on real MKV/MP4 files read by MediaInfo and TagLib
+│   ├── AudioTrackExtractorFileTests.cs # Detection on real MKV/MP4 files read by MediaInfo and TagLib ([DoNotParallelize] class)
 │   ├── MinimalMediaFile.cs          # Generates these test files (metadata only, no video committed)
+│   ├── LanguageResolutionTests.cs   # Label, gauge and lowering of the confidence levels
 │   ├── LanguagesByIso6392Tests.cs   # Exact lookup of the ISO 639-2 codes provided by MediaInfo (Language/String3)
 │   ├── AudioTrackExclusionRulesTests.cs # Real audio description and commentary variants, and false positives to avoid
 │   ├── TrackLanguageConflictResolverTests.cs # Title / Language settling rule
@@ -355,6 +388,7 @@ MoviesRenamer.sln
 │   ├── MainWindowPanelSplitterTests.cs # The GridSplitter of the real MainWindow sends the heights back to the ViewModel ([DoNotParallelize] class)
 │   ├── PanelSplitLayoutTests.cs     # Default weights, bounds, Reset
 │   ├── SettingsPanelSplitStoreTests.cs # Reading/writing the proportion depending on the "Remember" option
+│   ├── SettingsManagerTests.cs      # Older configuration files: default value of each missing setting
 │   ├── SettingsWindowTitleLanguageTests.cs # "Title language" list of the real SettingsWindow ([DoNotParallelize] class)
 │   ├── InterfaceLanguagesTests.cs   # System language, explicit choice, invalid value
 │   ├── InterfaceLanguageSwitchTests.cs # "Interface language" list and switching without restarting ([DoNotParallelize] class)
@@ -367,6 +401,16 @@ MoviesRenamer.sln
 │   ├── MovieTitleSelectorTests.cs   # Fallback to the English title when the title is not in Latin script
 │   ├── PersonNameSelectorTests.cs   # Rule choosing between the title-language and English name (real TMDB cases)
 │   ├── TmdbJsonDeserializationTests.cs # TMDbLib reading of the recorded TMDB responses (safeguard for version upgrades)
+│   ├── EpisodeMarkerDetectorTests.cs # Recognized numbering forms, and false positives to avoid
+│   ├── EpisodeFileNameParserTests.cs # Cleaned series name, unrecognized files
+│   ├── EpisodeFileSorterTests.cs   # Sorting by season then episode
+│   ├── BuildEpisodeFileNameTests.cs # Series tokens, multiple episodes, missing values
+│   ├── SeriesMatchFinderTests.cs   # Choice of the series from the title and year
+│   ├── SeriesSearchServiceTests.cs # File/episode matching, duplicates, other series, other format, exclusion, manual name
+│   ├── EpisodeRenamerTests.cs      # A failure does not stop the others, nothing overwritten
+│   ├── SeriesModeTests.cs          # Mode switch on the real MainWindow ([DoNotParallelize] class)
+│   ├── SeriesViewModelTests.cs     # Search, rename, exclusion and typing a name ([DoNotParallelize] class)
+│   ├── TestSettingsFile.cs          # Temporary configuration file, for the duration of a test
 │   ├── AvaloniaTestSetup.cs         # [AssemblyInitialize]: headless Avalonia environment + dedicated dispatch loop
 │   ├── MSTestSettings.cs            # Method-level parallelization
 │   ├── AppSettings.json             # Test configuration (OMDB provider + dummy key), targeted by SettingsManager.PathOverride
@@ -473,7 +517,7 @@ User file paths (resolved by `ConfigProvider`, directory created if needed):
 ### Path resolution (`SettingsManager`)
 
 - `SettingsManager.EnsureUserConfig()` is called once at startup (`App.OnFrameworkInitializationCompleted`): if the user file does not exist, it is **created by copying the shipped template** (or with default values if the template cannot be found).
-- `SettingsManager.DefaultPath` — path actually used by every reader (`App`, `MainViewModel`, `SettingsWindow`, `SettingsPanelSplitStore`, `TmdbApi`, `BuildFileName`): the user file as soon as it exists, otherwise the shipped template. `SettingsManager.PathOverride` forces this path in tests.
+- `SettingsManager.DefaultPath` — path actually used by every reader (`App`, `MainViewModel`, `SettingsWindow`, `SettingsPanelSplitStore`, `TmdbApi`, `BuildFileName`, and for Series mode `SeriesViewModel`, `SettingsAppModeStore`, `SeriesSearchServiceFactory`, `VideoFilePicker`): the user file as soon as it exists, otherwise the shipped template. `SettingsManager.PathOverride` forces this path in tests.
 - Once the user file has been created, **the template is never read again**: editing it has no effect, everything is set in the user file (or through Settings).
 
 ### Getting started as a new user
@@ -494,6 +538,8 @@ User file paths (resolved by `ConfigProvider`, directory created if needed):
     "MovieTitleLanguage": "fr",
     "Note": "free-form field not read by the code — comment",
     "DefaultMovieFileFormat": "{t} ({y})({c})({r:n.n})({d})[{a[3]}]({g[2]})({vc})({w}x{h})({l[3]{s', '}}){s', '}",
+    "DefaultSeriesFileFormat": "{sn} ({y})({r:n.n}) - S{sa}E{ep} - {te}",
+    "SeriesMode": false,
     "InitialDirectory": "/path/to/your/movies",
     "Theme": "Dark",
     "OpenActivityLogPanelByDefault": true,
@@ -506,6 +552,8 @@ User file paths (resolved by `ConfigProvider`, directory created if needed):
 - `InterfaceLanguage`: language of the interface and of the log — `"Auto"` (default, system language), `"fr"`, `"en"` or `"es"`, editable in Settings. Missing or unknown, it is `"Auto"` — see [Interface language](#interface-language)
 - `MovieApiProvider`: `"TMDB"` or `"OMDB"` — determines which API is used for each search (only the key of the selected provider is required)
 - `MovieTitleLanguage`: language of the titles, genres and names requested from TMDB — `"fr"` (default), `"en"`, `"es"`, `"it"` or `"de"`, editable in Settings ("Title language" list, in alphabetical order). Missing or unknown, it is `"fr"`; no effect with OMDb
+- `DefaultSeriesFileFormat`: format of episode names, editable in Settings. Missing or empty, it takes the value above — see [Series mode](#series-mode)
+- `SeriesMode`: last mode used, restored at the next launch — `false` (default) for Movies, `true` for Series
 - `OpenActivityLogPanelByDefault`: state (expanded/collapsed) of the "Activity Log" card at the **next startup** — editable in Settings ("Panels" section); when missing from an existing file it defaults to `true` (lenient JSON deserialization of `System.Text.Json`)
 - `RememberPanelSplit`: whether the size of the "Movie Match" / "Activity Log" cards is remembered from one launch to the next — editable in Settings ("Panels" section), `false` by default
 - `MovieMatchPanelRatio`: share of "Movie Match" in the height of both cards, written when the application closes if `RememberPanelSplit` is `true` and brought back between `0.15` and `0.85` at the next launch; `null` = default size (`2*`/`1.3*`, i.e. ≈ `0.606`) — see [Resizing the Movie Match / Activity Log panels](#resizing-the-movie-match--activity-log-panels)
@@ -787,7 +835,7 @@ The interface, the error messages and the log exist in French, English and Spani
 | `InterfaceLanguages` | List of languages and `Resolve` method: setting, otherwise system language, otherwise English |
 | `InterfaceLanguageService` (`IInterfaceLanguageService`) | Sets the language of both text classes and publishes those of `UiTexts` in the application resources, under the `Txt.<name>` key |
 | Views (`.axaml`) | Read their texts with `{DynamicResource Txt.<name>}`, like the theme colors: they update by themselves |
-| `MainViewModel.ApplyInterfaceLanguage()` | Called when Settings are saved (`InterfaceLanguageSaved` event): applies the language and reads the computed texts again (badge, name label, number of movies, file size) |
+| `MainViewModel.ApplyInterfaceLanguage()` | Called when Settings are saved (`InterfaceLanguageSaved` event): applies the language and reads the computed texts again (badge, name label, number of movies, file size), then raises `SettingsApplied`: `SeriesViewModel.ApplySettings()` then reads the texts of the Series screen again and rebuilds its proposed names |
 
 - The change applies on saving, without restarting. Lines already written to the log and an error message already displayed stay in the previous language.
 - **File names do not depend on it**: audio languages (`Français, Anglais`) and OMDb genres stay in French in them. The log therefore shows them in French, as they will be written.
@@ -824,7 +872,7 @@ Root grid:  Auto (header) | 0.8* (Original Files) | 3.3* (container)
 - **A single panel collapsed**: the other one becomes the only `Star` row of the nested grid and takes all the container's space.
 - **Both collapsed**: the nested grid only has `Auto` rows left; a `Grid` only hands out extra space to `Star` rows, so the unused space simply stays empty under "Activity Log" (native `Grid` behavior, no fill code needed).
 
-The startup state of "Activity Log" comes from `AppSettingsData.OpenActivityLogPanelByDefault` (see [Configuration](#configuration)), read only once in the `MainViewModel` constructor — changing this setting in Settings therefore only takes effect at the next application launch (`SettingsWindow` does not reload the settings into `MainViewModel`; its only links to it are the `InterfaceLanguageSaved` and `PanelSplitResetRequested` events, see the [Interface language](#interface-language) section and the next one). The other settings apply without restarting: the interface language and the theme on save, the provider, the keys and the title language at the next Search, the format at the next Search or Rename, the initial directory at the next Open.
+The startup state of "Activity Log" comes from `AppSettingsData.OpenActivityLogPanelByDefault` (see [Configuration](#configuration)), read only once in the `MainViewModel` constructor — changing this setting in Settings therefore only takes effect at the next application launch (`SettingsWindow` does not reload the settings into `MainViewModel`; its only links to it are the `InterfaceLanguageSaved` and `PanelSplitResetRequested` events, see the [Interface language](#interface-language) section and the next one). The other settings apply without restarting: the interface language and the theme on save, the provider, the keys and the title language at the next Search, the movie format at the next Search or Rename, the series format on save (the proposed names are rebuilt, except those typed by hand or already applied), the initial directory at the next Open.
 
 ### Resizing the Movie Match / Activity Log panels
 
@@ -893,6 +941,8 @@ Tests: MSTest 4.5.3, Moq 4.21.0, Avalonia.Headless 12.2.1.
 
 ## Action guide
 
+The table and the workflow below describe Movies mode. For series, see [Series mode](#series-mode).
+
 ```
 [OPEN]  [SEARCH]  [RENAME]  [CLEAR]  [SETTINGS]  [VERSION]
 ```
@@ -903,7 +953,7 @@ Tests: MSTest 4.5.3, Moq 4.21.0, Avalonia.Headless 12.2.1.
 | **Search** | Cleans the name, queries TMDB or OMDb (depending on `MovieApiProvider`), fills the **Movie Match** card (selected movie + candidates + proposed name) |
 | **Rename** | Renames the file on disk from the candidate selected in Movie Match and the current format |
 | **Clear** | Empties files, Movie Match (candidates, selected movie, badges) and logs — if the **Pin** checkbox in the "Original Files" header is checked, the folder stays displayed and will be the starting point of the next Open |
-| **Settings** | Opens the settings (interface language, provider, API keys, title language, directory, theme, format, Activity Log panel by default, remembering and resetting the panel size) |
+| **Settings** | Opens the settings (interface language, provider, API keys, title language, directory, theme, movie format, series format, Activity Log panel by default, remembering and resetting the panel size) |
 | **Version** | Shows the application version, its features and the list of NuGet packages used |
 
 ### Workflow
@@ -923,6 +973,60 @@ CLEAR → start over
 ```
 
 See [Choosing the movie candidate](#choosing-the-movie-candidate) for details on how the Movie Match card works.
+
+---
+
+## Series mode
+
+The **Movies | Series** selector, to the right of the "Original Files" title, switches screens. The header buttons stay the same and act on the displayed mode. Each mode keeps its list and results when you switch to the other one; only the log is shared. The application restarts in the last mode used.
+
+The Series screen puts "Original Files" on the left and "Episodes Found" on the right, in a single list: each file stays next to its episode, even when scrolling.
+
+1. **Open** or **drag and drop** several files onto the card. They are sorted by series, then by season and episode; those whose name has no episode marker are placed at the end. The picker starts in the folder configured in Settings: the **Pin** checkbox only exists in Movies mode.
+2. **Search**: each series is looked up only once, and its episodes once per season, whatever the number of files. An unrecognized file is flagged on its row and does not stop the others.
+3. **Choose another series**, if the selected one is wrong: the choice applies to all the files of that series.
+4. **Rename**: all the files that have a new name are renamed. A failure is shown on its row and does not stop the others; no existing file is overwritten.
+
+Buttons at the end of each row:
+
+| Button | Effect |
+|--------|-------|
+| **Exclude from renaming** (cross) | The row is grayed out: the file stays on disk, but Search and Rename ignore it, and it no longer counts in the total. Excluding one of two files that would get the same name unblocks the other |
+| **Restore this file** (arrow) | Puts an excluded file back in the list. If it was already excluded during the search, run the search again |
+| **Edit the new name** (pencil) | After a search, opens the whole name for editing, without the extension, even for an episode not found or a file already renamed. `Enter` confirms, `Esc` cancels |
+| **Back to the automatic name** (circular arrow) | Replaces the typed name with the one from the format |
+
+A typed name is written to disk only with **Rename**, which first confirms the names being edited; if one is empty, nothing is renamed. Forbidden characters are replaced and duplicates stay blocked. The typed name is kept when the format or series changes; a new search clears it.
+
+Forms recognized in the file name, after the series name:
+
+| Form | Example |
+|-------|---------|
+| `SxxExx` | `My.Series.S01E05.1080p.mkv` |
+| `1x05` | `My Series - 1x05.mkv` |
+| Season and episode in words (French, English, Spanish) | `My Series Season 1 Episode 5.mkv` |
+| Several episodes in one file | `My.Series.S01E01E02.mkv`, `My.Series.S01E01-03.mkv` |
+
+Tokens of the series format, separate from the movie one:
+
+| Token | Description | Example |
+|-------|-------------|---------|
+| `{sn}` | Series name | `My Series` |
+| `{y}` | Year the series first aired | `2019` |
+| `{r}` / `{r:n.n}` | Series rating, with one decimal | `8.1` |
+| `{sa}` | Season, two digits | `01` |
+| `{ep}` | Episode, two digits (`01E02` if the file contains several) | `05` |
+| `{te}` | Episode title | `The Return` |
+
+Default format and result:
+```
+{sn} ({y})({r:n.n}) - S{sa}E{ep} - {te}
+My Series (2019)(8.1) - S01E05 - The Return
+```
+
+> **Note**: the year and rating are those of the series, not of the episode: a different rating per file, placed before the season, would prevent episodes from sorting in order. If one is missing, its empty parentheses are removed. Two files that would get the same new name (duplicate episode, or format without `{ep}`) are not renamed. The codec, resolution and audio language tokens are not available for series. With OMDb, episode titles are in English.
+
+In the code, Series mode does not go through `MainViewModel`: `AppModeViewModel` picks the button commands for the current mode, `SeriesViewModel` holds the state of the screen, and `SeriesSearchService` (Core) matches files to episodes with an `ISeriesApi` provider (`TmdbSeriesApi` or `OmdbSeriesApi`).
 
 ---
 
@@ -956,7 +1060,7 @@ Inception (2010)(US)(8.8)(Christopher Nolan)[DiCaprio, Gordon-Levitt, Page](Acti
 
 The live tester in Settings (**▶ Test** button) shows the result on this fictitious movie before saving, and flags an empty format, an empty result or unrecognized tokens left in the result.
 
-> **Note**: the `{r}` token reflects the rating of the active provider — TMDB vote average or IMDB rating depending on the choice in Settings. The `:n.n` suffix of `{r:n.n}` is not yet interpreted differently from `{r}` by `BuildFileName`: rounding to 1 decimal is always applied, without forcing a decimal (a rating of `8` stays `8`). Without a `{s'…'}` placed after it, the separator of the last list token that has one applies to every list without its own separator. The `{ac}`, `{vf}` and `{sl}` tokens are recognized (removed from the generated name) but not implemented yet (TODO in the code).
+> **Note**: the `{r}` token reflects the rating of the active provider — TMDB vote average or IMDB rating depending on the choice in Settings. The `:n.n` suffix of `{r:n.n}` is not yet interpreted differently from `{r}` by `BuildFileName`: the rating is always rounded to 1 decimal. Both TMDB and OMDb provide it with at least one decimal, so a rating of 8 is written `8.0`. Without a `{s'…'}` placed after it, the separator of the last list token that has one applies to every list without its own separator. The `{ac}`, `{vf}` and `{sl}` tokens are recognized (removed from the generated name) but not implemented yet (TODO in the code).
 
 ---
 
@@ -968,8 +1072,9 @@ dotnet test MoviesRenamer.Tests
 
 MSTest tests in:
 - `FileNameCleanerTests.cs` — file name cleanup and parsing
-- `AudioTrackExtractorTests.cs` — audio track extraction and language detection (track titles and languages taken from real files), VO fallback on the original language, `VO`/empty track already present handled as a duplicate rather than as `"?"`, resolution levels (Certain → Unknown, Ignored, disputed, duplicate), `LanguageResolution.ToString()` format, ISO 639-1 original language and country fallback, common words mistaken for an ISO code, `und` and single `?`
-- `AudioTrackExtractorFileTests.cs` — end-to-end detection on real MKV and MP4 files generated by `MinimalMediaFile`: track order, commentary only, `?` last, accented path, missing file and TagLib fallback
+- `AudioTrackExtractorTests.cs` — audio track extraction and language detection (track titles and languages taken from real files), VO fallback on the original language, `VO`/empty track already present handled as a duplicate rather than as `"?"`, resolution levels (Certain → Unknown, Ignored, disputed, duplicate), ISO 639-1 original language and country fallback, common words mistaken for an ISO code, `und` and single `?`
+- `AudioTrackExtractorFileTests.cs` — end-to-end detection on real MKV and MP4 files generated by `MinimalMediaFile`: track order, commentary only, `?` last, accented path, missing file and TagLib fallback; `[DoNotParallelize]` class, because MediaInfo options are global to the native library, which crashes if one session sets them while another one reads a file
+- `LanguageResolutionTests.cs` — label and gauge of each level, `LanguageResolution.ToString()` format, lowering of a level
 - `LanguagesByIso6392Tests.cs` — exact lookup of the ISO 639-2 codes provided by MediaInfo (`bel` → Biélorusse, pseudo-codes and empty code → no language)
 - `AudioTrackExclusionRulesTests.cs` — real audio description and commentary variants excluded, normal tracks kept
 - `TrackLanguageConflictResolverTests.cs` — settling between `Title` and `Language/String`, French / Québécois family
@@ -981,15 +1086,17 @@ MSTest tests in:
 - `MainViewModelSearchTests.cs` — a new search forgets the movie of the previous one: **Rename** does not touch the file if the search fails or is still running, and does not announce `✓ Renamed` if the file is gone; after **Rename**, a new search works on the renamed file; mocked search service (Moq), `[DoNotParallelize]` class
 - `MainWindowPanelSplitterTests.cs` — on the real `MainWindow` (headless), dragging the `GridSplitter` does change the heights in `MainViewModel` (safeguard for the TwoWay binding); `[DoNotParallelize]` class
 - `PanelSplitLayoutTests.cs` — default weights, invalid weights ignored, `ApplyRatio` bounds, `Reset`
-- `SettingsPanelSplitStoreTests.cs` — proportion read/written only when the option is checked, other settings kept, old file without the new fields
+- `SettingsPanelSplitStoreTests.cs` — proportion read/written only when the option is checked, other settings kept
+- `SettingsManagerTests.cs` — older configuration file: each missing setting takes its default value
 - `SettingsWindowTitleLanguageTests.cs` — on the real `SettingsWindow` (headless), "Title language" list: alphabetical order, French by default, saving and reading back, greyed out with OMDb; `[DoNotParallelize]` class
-- `InterfaceLanguagesTests.cs` — system language (`fr-CA` → French, `de-DE` → English), explicit choice, invalid value, old configuration file without this field
+- `InterfaceLanguagesTests.cs` — system language (`fr-CA` → French, `de-DE` → English), explicit choice, invalid value
 - `InterfaceLanguageSwitchTests.cs` — on the real windows (headless): "Interface language" list, saving, buttons, badge and number of movies translated without restarting; `[DoNotParallelize]` class
 - `LocalizationResourcesTests.cs` — same keys and same parameters in every language, view texts that exist, audio languages of the file name identical whatever the interface language
 - `VersionWindowTests.cs` — on the real `VersionWindow` (headless), TMDB logo and official notice shown identically in French, English and Spanish; `[DoNotParallelize]` class
+- Series mode: `EpisodeMarkerDetectorTests.cs` and `EpisodeFileNameParserTests.cs` (reading names), `EpisodeFileSorterTests.cs` (sorting), `SeriesMatchFinderTests.cs` and `SeriesSearchServiceTests.cs` (choice of the series, file/episode matching, duplicates, exclusion, manual name, with a mocked `ISeriesApi`), `BuildEpisodeFileNameTests.cs` (tokens), `EpisodeRenamerTests.cs` (real files in a temporary folder) and `SeriesModeTests.cs` (mode switch on the real `MainWindow`), `SeriesViewModelTests.cs` (search, rename, excluding a file and typing a name); these last two classes are `[DoNotParallelize]`
 - `DefaultFontTests.cs` — the default font declared in `Program.cs` is the Inter font shipped with the application
 - `MissingApiKeyTests.cs` — without a TMDB or OMDb key, `MainViewModel` starts and the search reports the missing key; `[DoNotParallelize]` class
-- `MovieTitleLanguagesTests.cs` — known, empty or unknown language code, older configuration file without this field
+- `MovieTitleLanguagesTests.cs` — known, empty or unknown language code
 - `MovieMatchFinderTests.cs` — movie found by its title and year (*Seven* 1995), case ignored, missing year or date
 - `MovieTitleSelectorTests.cs` — Chinese, Korean or Russian title replaced by the English title, Latin titles kept
 - `PersonNameSelectorTests.cs` — choice between the title-language and English name, on real names returned by TMDB (Hungarian, Chinese, Russian, Korean, French or Spanish movie, missing English name)
@@ -1098,6 +1205,10 @@ dotnet build MoviesRenamer.Avalonia
 | Anonymous movies and names (2026-12-13) | The tests, the code comments and this history mentioned movies and group names taken from real files. They are replaced with a description of the case or with invented names, without changing what the tests check. Only public examples related to TMDB remain (*Inception*, *Seven*…) |
 | Fix crash at startup without a system font (2026-12-13) | On a Windows 11 computer, the application stopped at launch (`Default font family name can't be null or empty`): Avalonia found neither a default font nor any installed font. The Inter font is now embedded (`Avalonia.Fonts.Inter`) and declared as the default in `Program.cs`, because `WithInterFont()` alone does not prevent the error. The interface therefore uses the same font on Windows and Linux. If the system provides no font, a few symbols missing from Inter (▼ chevrons) appear as an unknown character. As Inter is slightly wider, the help in the Settings window gets a right margin so that it does not run under the scroll bar |
 | Fix new search after a rename (2026-12-21) | After **Search** then **Rename**, a new click on **Search** proposed a name without codec, resolution or audio language: the "Original Files" list and the search kept the old file name, which no longer existed in the folder. The same movie was found, but MediaInfo could not find the file. `MainViewModel` now takes the new name after each successful rename: the list shows it and the next search analyzes the renamed file |
+| Series mode (2026-12-23) | The application could only rename movies, one file at a time. New **Movies \| Series** selector to the right of the "Original Files" title and two-column Series screen (one file, one episode), with the whole list renamed at once and its own format (`DefaultSeriesFileFormat`). The series code is separate from the movie code (`ISeriesApi`, `SeriesSearchService`, `SeriesViewModel`…); on the movie side, only the replacement of forbidden characters moves from `FileRenamer` to `FileNameSanitizer`, without changing the names produced. See [Series mode](#series-mode) |
+| Series mode: exclude a file, edit a name (2026-12-23) | A suggested name that was not right could be neither corrected nor set aside: **Rename** processed the whole list. Each row now has buttons to exclude the file (grayed-out row, can be restored) and to type its name (`EpisodeMatch.IsExcluded`, `TryUseManualName`). Each row is linked to its result instead of its position in the list, so that an exclusion does not shift the names. See [Series mode](#series-mode) |
+| Documentation review (2026-12-26) | Review of both READMEs against the code, running the published examples. Fixes: episode sort order, series lookup, starting folder of **Open** in Series mode, when the series format takes effect, readers of `SettingsManager.DefaultPath`, how `{r}` writes a whole rating (`8.0`, not `8`). No code change |
+| Unit test review (2026-12-26) | Some tests chained several actions, others checked the same rule twice, and a few did not prove what their name claimed (technical suffixes, sorting by episode). A test now checks one action and one behavior: 275 methods and 498 cases, up from 213 and 416. Verified by deliberately breaking 184 rules of the code in a copy: the new suite detects 178 of them, the old one 172, with none lost. Fix: the suite sometimes crashed, because several tests opened files with MediaInfo in parallel; they now run one after the other. No change in the application |
 
 ---
 

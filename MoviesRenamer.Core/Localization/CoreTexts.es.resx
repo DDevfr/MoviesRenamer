@@ -228,4 +228,25 @@
   <data name="AudioDuplicate" xml:space="preserve">
     <value>duplicado no añadido</value>
   </data>
+  <data name="EpisodeNotRecognized" xml:space="preserve">
+    <value>Serie, temporada o episodio no reconocido en el nombre del archivo</value>
+  </data>
+  <data name="NoSeriesFound" xml:space="preserve">
+    <value>El proveedor {0} no ha encontrado ninguna serie: {1}</value>
+  </data>
+  <data name="SeriesSelected" xml:space="preserve">
+    <value>Serie seleccionada: {0} ({1})</value>
+  </data>
+  <data name="EpisodeNotFound" xml:space="preserve">
+    <value>Episodio no encontrado: {0} {1}</value>
+  </data>
+  <data name="EpisodesFound" xml:space="preserve">
+    <value>Episodios encontrados para {0} de {1} archivo(s)</value>
+  </data>
+  <data name="DuplicateNewName" xml:space="preserve">
+    <value>Varios archivos tendrían el mismo nombre: {0}</value>
+  </data>
+  <data name="TargetFileExists" xml:space="preserve">
+    <value>Ya existe un archivo con este nombre: {0}</value>
+  </data>
 </root>

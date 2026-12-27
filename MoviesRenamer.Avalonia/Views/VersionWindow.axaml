@@ -44,6 +44,7 @@
             <TextBlock Text="{DynamicResource Txt.FeatureOmdb}"    FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
             <TextBlock Text="{DynamicResource Txt.FeatureMetadata}"     FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
             <TextBlock Text="{DynamicResource Txt.FeatureRenaming}"           FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
+            <TextBlock Text="{DynamicResource Txt.FeatureSeries}"             FontSize="12" Foreground="{DynamicResource TextCodeBrush}" />
         </StackPanel>
 
         <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" Margin="0,8,0,8" />

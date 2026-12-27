@@ -37,6 +37,7 @@ public partial class SettingsWindow : Window
         ApiKeyBox.Text = data.TmdbApiKey;
         OmdbApiKeyBox.Text = data.OmdbApiKey;
         FormatBox.Text = data.DefaultMovieFileFormat;
+        SeriesFormatBox.Text = SeriesFileFormat.OrDefault(data.DefaultSeriesFileFormat);
         DirectoryBox.Text = data.InitialDirectory;
 
         var automaticLanguage = new InterfaceLanguage(InterfaceLanguages.Auto, UiTexts.InterfaceLanguageAuto);
@@ -112,6 +113,7 @@ public partial class SettingsWindow : Window
         data.MovieApiProvider = OmdbProviderRadio.IsChecked == true ? "OMDB" : "TMDB";
         data.MovieTitleLanguage = (TitleLanguageComboBox.SelectedItem as MovieTitleLanguage ?? MovieTitleLanguages.Default).Code;
         data.DefaultMovieFileFormat = FormatBox.Text ?? "";
+        data.DefaultSeriesFileFormat = SeriesFileFormat.OrDefault(SeriesFormatBox.Text);
         data.InitialDirectory = DirectoryBox.Text ?? "";
         data.Theme = LightRadio.IsChecked == true ? "Light" : "Dark";
         data.OpenActivityLogPanelByDefault = ActivityLogDefaultCheckBox.IsChecked == true;
@@ -177,6 +179,18 @@ public partial class SettingsWindow : Window
     {
         TestErrorBorder.IsVisible = true;
         TestErrorText.Text = message;
+    }
+
+    private void OnTestSeriesFormatClick(object? sender, RoutedEventArgs e)
+    {
+        var series = new SeriesInformation { Id = "", Title = "Ma Série", Year = 2019, Rating = 8.1m };
+        var result = new BuildEpisodeFileName(SeriesFileFormat.OrDefault(SeriesFormatBox.Text))
+            .Build(series, 1, [new EpisodeInformation(5, "Le Retour")]);
+
+        SeriesTestOutputBorder.IsVisible = true;
+        SeriesTestOutputText.Text = result;
+        SeriesTestErrorBorder.IsVisible = Regex.IsMatch(result, @"\{[^}]+\}");
+        SeriesTestErrorText.Text = UiTexts.TestUnknownTokens;
     }
 
     private void OnResetPanelSplitClick(object? sender, RoutedEventArgs e)

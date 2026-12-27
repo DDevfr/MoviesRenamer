@@ -2,6 +2,7 @@ using MoviesRenamer.Core;
 
 namespace MoviesRenamer.Tests;
 
+/// <summary>Codes Language/String3 relevés sur des fichiers réels.</summary>
 [TestClass]
 public class LanguagesByIso6392Tests
 {
@@ -20,8 +21,6 @@ public class LanguagesByIso6392Tests
     [DataRow(" fin ", "Finnois")]
     public void FindByMediaInfoCode_KnownCode_ReturnsLanguage(string code, string expected)
     {
-        //Arrange — codes Language/String3 relevés sur des fichiers réels
-
         //Act
         var langue = LanguagesByIso6392.FindByMediaInfoCode(code);
 
@@ -32,10 +31,7 @@ public class LanguagesByIso6392Tests
     [TestMethod]
     public void FindByMediaInfoCode_Bel_ReturnsBielorusseNotFrancais()
     {
-        //Arrange — "bel" est le biélorusse. Le "Bel" → Français
-        //          (code pays de la Belgique dans les Title) ne doit pas s'appliquer au code MediaInfo
-
-        //Act
+        //Act — dans un Title, « Bel » est la Belgique ; ici, c'est un code ISO
         var langue = LanguagesByIso6392.FindByMediaInfoCode("bel");
 
         //Assert
@@ -53,8 +49,6 @@ public class LanguagesByIso6392Tests
     [DataRow(null)]
     public void FindByMediaInfoCode_PseudoOrEmptyCode_ReturnsNull(string? code)
     {
-        //Arrange — codes qui ne désignent aucune langue
-
         //Act
         var langue = LanguagesByIso6392.FindByMediaInfoCode(code);
 

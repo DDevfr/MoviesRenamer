@@ -43,17 +43,28 @@ public class MovieMatchFinderTests
     }
 
     [TestMethod]
-    public void FindExactMatch_NoResultOrMissingReleaseDate_ReturnsNull()
+    public void FindExactMatch_NoResult_ReturnsNull()
     {
         //Arrange
         var file = new FileNameInformation { Name = "Le Parrain", Year = 1972 };
 
         //Act
-        var noResult = MovieMatchFinder.FindExactMatch(file, []);
-        var noDate = MovieMatchFinder.FindExactMatch(file, [Movie(238, "Le Parrain", null)]);
+        var match = MovieMatchFinder.FindExactMatch(file, []);
 
         //Assert
-        Assert.IsNull(noResult);
-        Assert.IsNull(noDate);
+        Assert.IsNull(match);
+    }
+
+    [TestMethod]
+    public void FindExactMatch_MissingReleaseDate_ReturnsNull()
+    {
+        //Arrange
+        var file = new FileNameInformation { Name = "Le Parrain", Year = 1972 };
+
+        //Act
+        var match = MovieMatchFinder.FindExactMatch(file, [Movie(238, "Le Parrain", null)]);
+
+        //Assert
+        Assert.IsNull(match);
     }
 }

@@ -8,7 +8,6 @@ public class PanelSplitLayoutTests
     [TestMethod]
     public void Constructor_NoArguments_UsesDefaultWeights()
     {
-        //Arrange
         //Act
         var layout = new PanelSplitLayout();
 
@@ -23,9 +22,9 @@ public class PanelSplitLayoutTests
     {
         //Arrange
         var layout = new PanelSplitLayout();
+        layout.SetMovieMatchWeight(300);
 
         //Act
-        layout.SetMovieMatchWeight(300);
         layout.SetActivityLogWeight(500);
 
         //Assert

@@ -2,12 +2,14 @@ using MoviesRenamer.Core;
 
 namespace MoviesRenamer.Tests;
 
+/// <summary>Titres de pistes relevés sur des fichiers réels.</summary>
 [TestClass]
 public class AudioTrackExclusionRulesTests
 {
     [TestMethod]
     [DataRow("French [Audiodescription]", "French", DisplayName = "Audiodescription entre crochets")]
     [DataRow("FR AD : AC3 2.0", "French", DisplayName = "AD après le code de langue")]
+    [DataRow("FR AD : AAC 2.0", "French (CA)", DisplayName = "AD codée fr-CA, prise pour du Québécois")]
     [DataRow("AD", "French", DisplayName = "AD seul")]
     [DataRow("VFF (AD)", "French", DisplayName = "VFF (AD)")]
     [DataRow("VFF-AD", "French", DisplayName = "VFF-AD")]
@@ -21,8 +23,6 @@ public class AudioTrackExclusionRulesTests
     [DataRow("VFQ Descriptive", "French", DisplayName = "VFQ Descriptive")]
     public void IsExcluded_AudioDescriptionVariant_ReturnsTrue(string title, string language)
     {
-        //Arrange — variantes relevées sur des fichiers réels
-
         //Act
         var excluded = AudioTrackExclusionRules.IsExcluded(title, language);
 
@@ -39,8 +39,6 @@ public class AudioTrackExclusionRulesTests
     [DataRow("EN Commentaries (VO) J. Smith & P. Martin [no sub]", "English", DisplayName = "Commentaire en anglais, pluriel mal orthographié")]
     public void IsExcluded_CommentaryVariant_ReturnsTrue(string title, string language)
     {
-        //Arrange — commentaires, dont le singulier « Commentaire » longtemps oublié
-
         //Act
         var excluded = AudioTrackExclusionRules.IsExcluded(title, language);
 
@@ -58,8 +56,6 @@ public class AudioTrackExclusionRulesTests
     [DataRow(null, null, DisplayName = "Champs vides")]
     public void IsExcluded_NormalTrack_ReturnsFalse(string? title, string? language)
     {
-        //Arrange
-
         //Act
         var excluded = AudioTrackExclusionRules.IsExcluded(title, language);
 

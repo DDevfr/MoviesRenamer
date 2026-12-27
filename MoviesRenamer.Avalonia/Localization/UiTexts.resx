@@ -403,4 +403,103 @@
   <data name="OkButton" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="MovieModeButton" xml:space="preserve">
+    <value>Movies</value>
+  </data>
+  <data name="MovieModeTip" xml:space="preserve">
+    <value>Rename one movie</value>
+  </data>
+  <data name="SeriesModeButton" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="SeriesModeTip" xml:space="preserve">
+    <value>Rename the episodes of a series</value>
+  </data>
+  <data name="EpisodesFoundTitle" xml:space="preserve">
+    <value>EPISODES FOUND</value>
+  </data>
+  <data name="EpisodesFoundCount" xml:space="preserve">
+    <value>{0} of {1} episode(s) found</value>
+  </data>
+  <data name="ChooseAnotherSeriesButton" xml:space="preserve">
+    <value>Choose another series</value>
+  </data>
+  <data name="SeriesDropHint" xml:space="preserve">
+    <value>Drop the episodes of a series here, or use OPEN</value>
+  </data>
+  <data name="SeriesSplitterTip" xml:space="preserve">
+    <value>Drag to enlarge Episodes Found or Activity Log</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>✗ Error</value>
+  </data>
+  <data name="LogEpisodesRenamed" xml:space="preserve">
+    <value>{0} of {1} file(s) renamed</value>
+  </data>
+  <data name="SeriesFormatLabel" xml:space="preserve">
+    <value>SERIES RENAMING FORMAT</value>
+  </data>
+  <data name="SeriesFormatHelp" xml:space="preserve">
+    <value>Builds the name of each episode, in Series mode only. It has its own tokens, listed at the end of the page opened by ⓘ. If left empty, the default format is used.</value>
+  </data>
+  <data name="SeriesTokensTitle" xml:space="preserve">
+    <value>SERIES</value>
+  </data>
+  <data name="TokenSeriesName" xml:space="preserve">
+    <value>Series name</value>
+  </data>
+  <data name="TokenSeriesYear" xml:space="preserve">
+    <value>Year the series first aired</value>
+  </data>
+  <data name="TokenSeriesRating" xml:space="preserve">
+    <value>Series rating</value>
+  </data>
+  <data name="TokenSeason" xml:space="preserve">
+    <value>Season, two digits</value>
+  </data>
+  <data name="TokenEpisode" xml:space="preserve">
+    <value>Episode, two digits</value>
+  </data>
+  <data name="TokenEpisodeTitle" xml:space="preserve">
+    <value>Episode title</value>
+  </data>
+  <data name="TokenSeriesExampleResult" xml:space="preserve">
+    <value>→ My Series (2019)(8.1) - S01E05 - The Return</value>
+  </data>
+  <data name="FeatureSeries" xml:space="preserve">
+    <value>✓  Series episode renaming</value>
+  </data>
+  <data name="ExcludeTip" xml:space="preserve">
+    <value>Exclude from renaming (the file stays on disk)</value>
+  </data>
+  <data name="RestoreTip" xml:space="preserve">
+    <value>Restore this file</value>
+  </data>
+  <data name="EditNameTip" xml:space="preserve">
+    <value>Edit the new name</value>
+  </data>
+  <data name="ConfirmNameTip" xml:space="preserve">
+    <value>Confirm the name (Enter)</value>
+  </data>
+  <data name="CancelNameTip" xml:space="preserve">
+    <value>Cancel (Esc)</value>
+  </data>
+  <data name="AutomaticNameTip" xml:space="preserve">
+    <value>Back to the automatic name</value>
+  </data>
+  <data name="ExcludedFromRenaming" xml:space="preserve">
+    <value>Excluded from renaming</value>
+  </data>
+  <data name="SearchAgainForFile" xml:space="preserve">
+    <value>Click SEARCH to find this episode</value>
+  </data>
+  <data name="InvalidName" xml:space="preserve">
+    <value>Enter a name</value>
+  </data>
+  <data name="LogAllFilesExcluded" xml:space="preserve">
+    <value>All files are excluded</value>
+  </data>
+  <data name="LogInvalidName" xml:space="preserve">
+    <value>Renaming stopped: a name being edited is empty</value>
+  </data>
 </root>

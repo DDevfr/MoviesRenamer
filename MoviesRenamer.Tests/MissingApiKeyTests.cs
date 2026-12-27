@@ -36,41 +36,54 @@ public class MissingApiKeyTests
         SettingsManager.PathOverride = path;
     }
 
+    private static string SearchError(IMovieApi api) =>
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => api.SearchMovies(new FileNameInformation { Name = "Exemple", Year = 1995 })).Message;
+
     [TestMethod]
-    [DataRow("OMDB", "OMDb")]
-    [DataRow("TMDB", "TMDB")]
-    public void SearchMovies_MissingApiKey_ThrowsExplicitMessage(string provider, string expectedLabel)
+    public void SearchMovies_MissingOmdbKey_ThrowsExplicitMessage()
+    {
+        //Arrange
+        var api = new OmdbApi("");
+
+        //Act
+        var message = SearchError(api);
+
+        //Assert
+        Assert.AreEqual("Clé API OMDb manquante : à renseigner dans Paramètres", message);
+    }
+
+    [TestMethod]
+    public void SearchMovies_MissingTmdbKey_ThrowsExplicitMessage()
     {
         //Arrange
         UseSettings(new AppSettingsData());
-        IMovieApi api = provider == "OMDB" ? new OmdbApi("") : new TmdbApi(MovieTitleLanguages.Default);
+        var api = new TmdbApi(MovieTitleLanguages.Default);
 
         //Act
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(
-            () => api.SearchMovies(new FileNameInformation { Name = "Exemple", Year = 1995 }));
+        var message = SearchError(api);
 
         //Assert
-        Assert.AreEqual($"Clé API {expectedLabel} manquante : à renseigner dans Paramètres", exception.Message);
+        Assert.AreEqual("Clé API TMDB manquante : à renseigner dans Paramètres", message);
     }
 
     [TestMethod]
     [DataRow("OMDB", "OMDb")]
     [DataRow("TMDB", "TMDB")]
-    public void MainViewModel_MissingApiKey_StartsAndReportsItOnSearch(string provider, string expectedLabel)
+    public void Search_MissingApiKey_ReportsItInViewModel(string provider, string expectedLabel)
     {
-        //Arrange
+        //Arrange — sans clé, le constructeur arrêtait l'application au démarrage
         UseSettings(new AppSettingsData { MovieApiProvider = provider });
         var moviePath = Path.Combine(_directory.FullName, "Exemple (1995).mkv");
         File.WriteAllText(moviePath, "dummy content");
-
-        //Act
         var viewModel = new MainViewModel();
         viewModel.AddFiles([moviePath]);
+
+        //Act
         viewModel.SearchCommand.Execute(null);
-        var hasError = SpinWait.SpinUntil(() => !string.IsNullOrEmpty(viewModel.SearchErrorMessage), TimeSpan.FromSeconds(10));
+        SpinWait.SpinUntil(() => !string.IsNullOrEmpty(viewModel.SearchErrorMessage), TimeSpan.FromSeconds(10));
 
         //Assert
-        Assert.IsTrue(hasError);
         Assert.Contains($"Clé API {expectedLabel} manquante", viewModel.SearchErrorMessage);
     }
 }

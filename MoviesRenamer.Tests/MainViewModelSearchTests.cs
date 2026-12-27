@@ -12,22 +12,22 @@ namespace MoviesRenamer.Tests;
 [DoNotParallelize]
 public class MainViewModelSearchTests
 {
-    private const string OriginalFileName = "Exemple.1995.mkv";
+    private string _directory = "";
+    private string _path = "";
 
-    private static void WithMovieFile(Action<string> test)
+    [TestInitialize]
+    public void Setup()
     {
-        var directory = Directory.CreateTempSubdirectory();
-        try
-        {
-            var path = Path.Combine(directory.FullName, OriginalFileName);
-            File.WriteAllText(path, "dummy content");
-            test(path);
-        }
-        finally
-        {
-            directory.Delete(true);
-        }
+        _directory = Directory.CreateTempSubdirectory().FullName;
+        _path = Path.Combine(_directory, "Exemple.1995.mkv");
+        File.WriteAllText(_path, "dummy content");
     }
+
+    [TestCleanup]
+    public void Cleanup() => Directory.Delete(_directory, true);
+
+    /// <summary>Seul fichier du dossier, quel que soit son nom après un renommage.</summary>
+    private string CurrentPath => Directory.GetFiles(_directory).Single();
 
     private static MovieSearchResult ResultFor(string path, string title)
     {
@@ -44,144 +44,216 @@ public class MainViewModelSearchTests
         };
     }
 
-    private static MainViewModel ViewModelWithFirstSearchDone(string path, Task<MovieSearchResult> secondSearch)
+    private static Mock<IMovieSearchService> SearchServiceFinding(string title)
     {
         var searchService = new Mock<IMovieSearchService>();
-        searchService.SetupSequence(service => service.SearchAsync(path))
-            .Returns(Task.FromResult(ResultFor(path, "Exemple")))
-            .Returns(secondSearch);
+        searchService.Setup(service => service.SearchAsync(It.IsAny<string>()))
+            .Returns((string filePath) => Task.FromResult(ResultFor(filePath, title)));
+        return searchService;
+    }
 
-        var viewModel = new MainViewModel(searchServiceFactory: () => searchService.Object);
-        viewModel.AddFiles([path]);
-        viewModel.SearchCommand.Execute(null);
-        Assert.IsTrue(viewModel.HasSearchResult);
+    private MainViewModel ViewModel(IMovieSearchService searchService)
+    {
+        var viewModel = new MainViewModel(searchServiceFactory: () => searchService);
+        viewModel.AddFiles([_path]);
         return viewModel;
     }
 
-    [TestMethod]
-    public void Rename_AfterFailedSearch_DoesNotUsePreviousResult()
+    private MainViewModel ViewModelAfterSearch(IMovieSearchService searchService)
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var viewModel = ViewModelWithFirstSearchDone(path,
-                Task.FromException<MovieSearchResult>(new InvalidOperationException("Clé API OMDb manquante")));
-            viewModel.SearchCommand.Execute(null);
+        var viewModel = ViewModel(searchService);
+        viewModel.SearchCommand.Execute(null);
+        return viewModel;
+    }
 
-            //Act
-            viewModel.RenameCommand.Execute(null);
+    /// <summary>Première recherche réussie ; la suivante donnera <paramref name="secondSearch"/>.</summary>
+    private MainViewModel ViewModelAfterFirstSearch(Task<MovieSearchResult> secondSearch)
+    {
+        var searchService = new Mock<IMovieSearchService>();
+        searchService.SetupSequence(service => service.SearchAsync(_path))
+            .Returns(Task.FromResult(ResultFor(_path, "Exemple")))
+            .Returns(secondSearch);
+        return ViewModelAfterSearch(searchService.Object);
+    }
 
-            //Assert
-            Assert.IsTrue(File.Exists(path));
-            Assert.IsFalse(viewModel.IsRenamed);
-            Assert.IsTrue(viewModel.HasSearchError);
-            Assert.AreEqual("Clé API OMDb manquante", viewModel.SearchErrorMessage);
-            Assert.AreEqual("", viewModel.ProposedFileName);
-            Assert.IsEmpty(viewModel.Candidates);
-        });
+    private static Task<MovieSearchResult> FailedSearch() =>
+        Task.FromException<MovieSearchResult>(new InvalidOperationException("Clé API OMDb manquante"));
+
+    private static Task<MovieSearchResult> PendingSearch() => new TaskCompletionSource<MovieSearchResult>().Task;
+
+    [TestMethod]
+    public void Search_MovieFound_ShowsResult()
+    {
+        //Arrange
+        var viewModel = ViewModel(SearchServiceFinding("Exemple").Object);
+
+        //Act
+        viewModel.SearchCommand.Execute(null);
+
+        //Assert
+        Assert.IsTrue(viewModel.HasSearchResult);
+        Assert.AreEqual("Exemple", viewModel.ProposedFileName);
     }
 
     [TestMethod]
-    public void Rename_WhileSearchIsRunning_DoesNotUsePreviousResult()
+    public void Search_FailureAfterSuccess_ShowsErrorInsteadOfPreviousMovie()
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var pendingSearch = new TaskCompletionSource<MovieSearchResult>();
-            var viewModel = ViewModelWithFirstSearchDone(path, pendingSearch.Task);
-            viewModel.SearchCommand.Execute(null);
+        //Arrange
+        var viewModel = ViewModelAfterFirstSearch(FailedSearch());
 
-            //Act
-            viewModel.RenameCommand.Execute(null);
+        //Act
+        viewModel.SearchCommand.Execute(null);
 
-            //Assert
-            Assert.IsTrue(File.Exists(path));
-            Assert.IsFalse(viewModel.IsRenamed);
-            Assert.IsFalse(viewModel.HasSearchResult);
-        });
+        //Assert
+        Assert.IsTrue(viewModel.HasSearchError);
+        Assert.AreEqual("Clé API OMDb manquante", viewModel.SearchErrorMessage);
+        Assert.AreEqual("", viewModel.ProposedFileName);
+        Assert.IsEmpty(viewModel.Candidates);
     }
 
     [TestMethod]
-    public void Rename_AfterSuccessfulSearch_RenamesFile()
+    public void Search_StillRunning_HidesPreviousMovie()
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var viewModel = ViewModelWithFirstSearchDone(path, Task.FromResult(ResultFor(path, "Exemple 2")));
-            viewModel.SearchCommand.Execute(null);
+        //Arrange
+        var viewModel = ViewModelAfterFirstSearch(PendingSearch());
 
-            //Act
-            viewModel.RenameCommand.Execute(null);
+        //Act
+        viewModel.SearchCommand.Execute(null);
 
-            //Assert
-            Assert.IsTrue(viewModel.IsRenamed);
-            Assert.IsFalse(File.Exists(path));
-            Assert.AreEqual("Exemple 2", viewModel.ProposedFileName);
-        });
+        //Assert
+        Assert.IsFalse(viewModel.HasSearchResult);
     }
 
     [TestMethod]
-    public void Rename_FileDeletedSinceSearch_IsNotMarkedAsRenamed()
+    public void Rename_AfterFailedSearch_LeavesFile()
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var viewModel = ViewModelWithFirstSearchDone(path, Task.FromResult(ResultFor(path, "Exemple 2")));
-            File.Delete(path);
+        //Arrange
+        var viewModel = ViewModelAfterFirstSearch(FailedSearch());
+        viewModel.SearchCommand.Execute(null);
 
-            //Act
-            viewModel.RenameCommand.Execute(null);
+        //Act
+        viewModel.RenameCommand.Execute(null);
 
-            //Assert
-            Assert.IsFalse(viewModel.IsRenamed);
-            Assert.IsFalse(viewModel.LogsCollection.Any(line => line.Contains("Fichier renommé avec succès")));
-            Assert.IsTrue(viewModel.LogsCollection.Any(line => line.Contains($"Fichier introuvable : {path}")));
-        });
+        //Assert
+        Assert.IsTrue(File.Exists(_path));
+        Assert.IsFalse(viewModel.IsRenamed);
     }
 
     [TestMethod]
-    public void Rename_FileDeletedAfterFirstRename_IsNoLongerMarkedAsRenamed()
+    public void Rename_WhileSearchIsRunning_LeavesFile()
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var viewModel = ViewModelWithFirstSearchDone(path, Task.FromResult(ResultFor(path, "Exemple 2")));
-            viewModel.RenameCommand.Execute(null);
-            Assert.IsTrue(viewModel.IsRenamed);
-            File.Delete(Directory.GetFiles(Path.GetDirectoryName(path)!).Single());
+        //Arrange
+        var viewModel = ViewModelAfterFirstSearch(PendingSearch());
+        viewModel.SearchCommand.Execute(null);
 
-            //Act
-            viewModel.RenameCommand.Execute(null);
+        //Act
+        viewModel.RenameCommand.Execute(null);
 
-            //Assert
-            Assert.IsFalse(viewModel.IsRenamed);
-        });
+        //Assert
+        Assert.IsTrue(File.Exists(_path));
+        Assert.IsFalse(viewModel.IsRenamed);
+    }
+
+    [TestMethod]
+    public void Rename_AfterSecondSearch_UsesItsMovie()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterFirstSearch(Task.FromResult(ResultFor(_path, "Exemple 2")));
+        viewModel.SearchCommand.Execute(null);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.IsTrue(viewModel.IsRenamed);
+        Assert.IsFalse(File.Exists(_path));
+        Assert.AreEqual("Exemple 2", viewModel.ProposedFileName);
+    }
+
+    [TestMethod]
+    public void Rename_Success_UpdatesFileList()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterSearch(SearchServiceFinding("Exemple 2").Object);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.AreNotEqual(_path, CurrentPath);
+        Assert.AreEqual(CurrentPath, viewModel.FilesCollection[0].FullPath);
+        Assert.AreEqual(Path.GetFileName(CurrentPath), viewModel.FilesCollection[0].FileName);
     }
 
     [TestMethod]
     public void Search_AfterRename_UsesRenamedFile()
     {
-        WithMovieFile(path =>
-        {
-            //Arrange
-            var searchService = new Mock<IMovieSearchService>();
-            searchService.Setup(service => service.SearchAsync(It.IsAny<string>()))
-                .Returns((string filePath) => Task.FromResult(ResultFor(filePath, "Exemple 2")));
-            var viewModel = new MainViewModel(searchServiceFactory: () => searchService.Object);
-            viewModel.AddFiles([path]);
-            viewModel.SearchCommand.Execute(null);
-            viewModel.RenameCommand.Execute(null);
-            Assert.IsTrue(viewModel.IsRenamed);
-            var renamedPath = Directory.GetFiles(Path.GetDirectoryName(path)!).Single();
-            Assert.AreNotEqual(path, renamedPath);
+        //Arrange
+        var searchService = SearchServiceFinding("Exemple 2");
+        var viewModel = ViewModelAfterSearch(searchService.Object);
+        viewModel.RenameCommand.Execute(null);
 
-            //Act
-            viewModel.SearchCommand.Execute(null);
+        //Act
+        viewModel.SearchCommand.Execute(null);
 
-            //Assert
-            searchService.Verify(service => service.SearchAsync(renamedPath), Times.Once);
-            Assert.AreEqual(renamedPath, viewModel.FilesCollection[0].FullPath);
-            Assert.AreEqual(Path.GetFileName(renamedPath), viewModel.FilesCollection[0].FileName);
-        });
+        //Assert
+        searchService.Verify(service => service.SearchAsync(CurrentPath), Times.Once);
+    }
+
+    [TestMethod]
+    public void Rename_FileDeletedSinceSearch_IsNotMarkedAsRenamed()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterSearch(SearchServiceFinding("Exemple").Object);
+        File.Delete(_path);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.IsFalse(viewModel.IsRenamed);
+        Assert.IsFalse(viewModel.LogsCollection.Any(line => line.Contains("Fichier renommé avec succès")));
+    }
+
+    [TestMethod]
+    public void Rename_FileDeletedSinceSearch_LogsMissingFile()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterSearch(SearchServiceFinding("Exemple").Object);
+        File.Delete(_path);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.IsTrue(viewModel.LogsCollection.Any(line => line.Contains($"Fichier introuvable : {_path}")));
+    }
+
+    [TestMethod]
+    public void Rename_FileDeletedAfterFirstRename_IsNoLongerMarkedAsRenamed()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterSearch(SearchServiceFinding("Exemple").Object);
+        viewModel.RenameCommand.Execute(null);
+        File.Delete(CurrentPath);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.IsFalse(viewModel.IsRenamed);
+    }
+
+    [TestMethod]
+    public void Rename_Success_LogsIt()
+    {
+        //Arrange
+        var viewModel = ViewModelAfterSearch(SearchServiceFinding("Exemple").Object);
+
+        //Act
+        viewModel.RenameCommand.Execute(null);
+
+        //Assert
+        Assert.IsTrue(viewModel.LogsCollection.Any(line => line.Contains("Fichier renommé avec succès")));
     }
 }

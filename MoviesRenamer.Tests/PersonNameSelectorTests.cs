@@ -24,15 +24,17 @@ public class PersonNameSelectorTests
     }
 
     [TestMethod]
-    [DataRow("fr")]
-    [DataRow("FR")]
-    public void Select_FrenchMovieWithSameWordsInAnotherOrder_KeepsFrenchName(string movieLanguage)
+    [DataRow("László Szabó", "Szabó László", "fr", "fr", DisplayName = "Film français, titres en français")]
+    [DataRow("László Szabó", "Szabó László", "FR", "fr", DisplayName = "Code de langue en majuscules")]
+    [DataRow("Antonio 'Morris' Durán", "Antonio Durán 'Morris'", "es", "es", DisplayName = "Film espagnol, titres en espagnol")]
+    public void Select_MovieInTitleLanguage_KeepsLocalizedName(
+        string localizedName, string englishName, string movieLanguage, string titleLanguage)
     {
-        //Act (film français : c'est la fiche anglaise qui est inversée)
-        var result = PersonNameSelector.Select("László Szabó", "Szabó László", "László Szabó", movieLanguage, "fr");
+        //Act (c'est alors la fiche anglaise qui est inversée)
+        var result = PersonNameSelector.Select(localizedName, englishName, localizedName, movieLanguage, titleLanguage);
 
         //Assert
-        Assert.AreEqual("László Szabó", result);
+        Assert.AreEqual(localizedName, result);
     }
 
     [TestMethod]
@@ -89,42 +91,19 @@ public class PersonNameSelectorTests
     }
 
     [TestMethod]
-    [DataRow("es")]
-    [DataRow("it")]
-    [DataRow("de")]
-    public void Select_UntranslatedHungarianNameInOtherTitleLanguage_ReturnsEnglishName(string titleLanguage)
-    {
-        //Act
-        var result = PersonNameSelector.Select("Enyedi Ildikó", "Ildikó Enyedi", "Enyedi Ildikó", "hu", titleLanguage);
-
-        //Assert
-        Assert.AreEqual("Ildikó Enyedi", result);
-    }
-
-    [TestMethod]
-    [DataRow("es", "Antonio 'Morris' Durán", DisplayName = "Film dans la langue des titres : nom conservé")]
-    [DataRow("fr", "Antonio Durán 'Morris'", DisplayName = "Film dans une autre langue : nom anglais")]
-    public void Select_SpanishMovieWithSameWordsInAnotherOrder_DependsOnTitleLanguage(string titleLanguage, string expected)
-    {
-        //Act (Cellule 211)
-        var result = PersonNameSelector.Select("Antonio 'Morris' Durán", "Antonio Durán 'Morris'",
-            "Antonio 'Morris' Durán", "es", titleLanguage);
-
-        //Assert
-        Assert.AreEqual(expected, result);
-    }
-
-    [TestMethod]
-    [DataRow("László Szabó", "Szabó László", "fr", "es", "Szabó László", DisplayName = "Film français, titres en espagnol")]
-    [DataRow("László Szabó", "Szabó László", "fr", "fr", "László Szabó", DisplayName = "Film français, titres en français")]
-    public void Select_FrenchMovie_IsProtectedOnlyWhenTitlesAreInFrench(
-        string localizedName, string englishName, string movieLanguage, string titleLanguage, string expected)
+    [DataRow("Enyedi Ildikó", "Ildikó Enyedi", "hu", "es", DisplayName = "Film hongrois, titres en espagnol")]
+    [DataRow("Enyedi Ildikó", "Ildikó Enyedi", "hu", "it", DisplayName = "Film hongrois, titres en italien")]
+    [DataRow("Enyedi Ildikó", "Ildikó Enyedi", "hu", "de", DisplayName = "Film hongrois, titres en allemand")]
+    [DataRow("Antonio 'Morris' Durán", "Antonio Durán 'Morris'", "es", "fr", DisplayName = "Film espagnol, titres en français")]
+    [DataRow("László Szabó", "Szabó László", "fr", "es", DisplayName = "Film français, titres en espagnol")]
+    public void Select_MovieInAnotherLanguageThanTitles_ReturnsEnglishName(
+        string localizedName, string englishName, string movieLanguage, string titleLanguage)
     {
         //Act
         var result = PersonNameSelector.Select(localizedName, englishName, localizedName, movieLanguage, titleLanguage);
 
         //Assert
-        Assert.AreEqual(expected, result);
+        Assert.AreEqual(englishName, result);
     }
 
     [TestMethod]

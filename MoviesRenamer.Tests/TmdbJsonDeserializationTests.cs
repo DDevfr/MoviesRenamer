@@ -69,31 +69,36 @@ namespace MoviesRenamer.Tests
         }
 
         [TestMethod]
-        public void DeserializeMovie_RecordedInceptionCredits_ReadsDirectorsAndCast()
+        public void DeserializeMovie_RecordedInceptionCredits_ReadsDirector()
         {
             //Arrange
             const string fileName = "movie_27205_credits_fr.json";
 
             //Act
-            var credits = Deserialize<Movie>(fileName).Credits;
+            var crew = Deserialize<Movie>(fileName).Credits!.Crew!;
+
+            //Assert — TmdbApi retient les membres de l'équipe dont Job == "Director"
+            Assert.HasCount(735, crew);
+            var director = crew.Single(c => c.Job == "Director");
+            Assert.AreEqual(525, director.Id);
+            Assert.AreEqual("Christopher Nolan", director.Name);
+            Assert.AreEqual("Christopher Nolan", director.OriginalName);
+        }
+
+        [TestMethod]
+        public void DeserializeMovie_RecordedInceptionCredits_ReadsCast()
+        {
+            //Arrange
+            const string fileName = "movie_27205_credits_fr.json";
+
+            //Act
+            var cast = Deserialize<Movie>(fileName).Credits!.Cast!;
 
             //Assert
-            Assert.IsNotNull(credits);
-            Assert.IsNotNull(credits.Crew);
-            Assert.IsNotNull(credits.Cast);
-            Assert.HasCount(735, credits.Crew);
-            Assert.HasCount(52, credits.Cast);
-
-            // TmdbApi retient les membres de l'équipe dont Job == "Director"
-            var directors = credits.Crew.Where(c => c.Job == "Director").ToList();
-            Assert.HasCount(1, directors);
-            Assert.AreEqual(525, directors[0].Id);
-            Assert.AreEqual("Christopher Nolan", directors[0].Name);
-            Assert.AreEqual("Christopher Nolan", directors[0].OriginalName);
-
-            Assert.AreEqual(6193, credits.Cast[0].Id);
-            Assert.AreEqual("Leonardo DiCaprio", credits.Cast[0].Name);
-            Assert.AreEqual("Leonardo DiCaprio", credits.Cast[0].OriginalName);
+            Assert.HasCount(52, cast);
+            Assert.AreEqual(6193, cast[0].Id);
+            Assert.AreEqual("Leonardo DiCaprio", cast[0].Name);
+            Assert.AreEqual("Leonardo DiCaprio", cast[0].OriginalName);
         }
     }
 }

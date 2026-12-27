@@ -35,7 +35,7 @@ public class LocalizationResourcesTests
 
     [TestMethod]
     [DynamicData(nameof(Translations))]
-    public void Translation_ComparedToEnglish_HasSameKeysAndPlaceholders(string name, string languageCode)
+    public void Translation_ComparedToEnglish_HasSameKeys(string name, string languageCode)
     {
         //Arrange
         var english = Texts(Resources(name), CultureInfo.InvariantCulture);
@@ -45,11 +45,35 @@ public class LocalizationResourcesTests
 
         //Assert
         CollectionAssert.AreEquivalent(english.Keys, translated.Keys);
-        foreach (var (key, text) in translated)
-        {
-            Assert.IsFalse(string.IsNullOrWhiteSpace(text), key);
-            CollectionAssert.AreEqual(Placeholders(english[key]), Placeholders(text), key);
-        }
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Translations))]
+    public void Translation_ComparedToEnglish_HasSamePlaceholders(string name, string languageCode)
+    {
+        //Arrange
+        var english = Texts(Resources(name), CultureInfo.InvariantCulture);
+        var translated = Texts(Resources(name), CultureInfo.GetCultureInfo(languageCode));
+
+        //Act
+        var differentKeys = translated.Keys.Where(key => !Placeholders(english[key]).SequenceEqual(Placeholders(translated[key])));
+
+        //Assert
+        Assert.IsEmpty(differentKeys);
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Translations))]
+    public void Translation_EachText_IsNotBlank(string name, string languageCode)
+    {
+        //Arrange
+        var translated = Texts(Resources(name), CultureInfo.GetCultureInfo(languageCode));
+
+        //Act
+        var blankKeys = translated.Where(text => string.IsNullOrWhiteSpace(text.Value)).Select(text => text.Key);
+
+        //Assert
+        Assert.IsEmpty(blankKeys);
     }
 
     [TestMethod]
@@ -90,11 +114,13 @@ public class LocalizationResourcesTests
         Assert.AreEqual(expected, text);
     }
 
+    // Ouvre un fichier avec MediaInfo : pas de parallélisation (voir AudioTrackExtractorFileTests)
     [TestMethod]
+    [DoNotParallelize]
     [DataRow("fr")]
     [DataRow("en")]
     [DataRow("es")]
-    public void Extract_InterfaceLanguage_DoesNotChangeAudioLanguagesInFileName(string languageCode)
+    public void Extract_InterfaceLanguage_DoesNotChangeAudioLanguages(string languageCode)
     {
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -103,18 +129,34 @@ public class LocalizationResourcesTests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(languageCode);
             var path = Path.Combine(directory.FullName, "Exemple (1995).mkv");
             MinimalMediaFile.WriteMkv(path, ("VFF", "fre"), (null, "eng"));
-            var movie = new MovieInformation { Title = "Exemple", ProductionCountry = "US", OriginalLanguage = "EN" };
+            var movie = new MovieInformation { ProductionCountry = "US", OriginalLanguage = "EN" };
 
             //Act
-            movie.AudioTracks = new AudioTrackExtractor(path).Extract(movie);
-            var newName = new BuildFileName("{t} ({l[3]}){s', '}").Build(movie);
+            var languages = new AudioTrackExtractor(path).Extract(movie);
 
             //Assert
-            Assert.AreEqual("Exemple (Français, Anglais)", newName);
+            CollectionAssert.AreEqual(new List<string?> { "Français", "Anglais" }, languages);
         }
         finally
         {
             directory.Delete(true);
         }
+    }
+
+    [TestMethod]
+    [DataRow("fr")]
+    [DataRow("en")]
+    [DataRow("es")]
+    public void Build_InterfaceLanguage_DoesNotChangeFileName(string languageCode)
+    {
+        //Arrange
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(languageCode);
+        var movie = new MovieInformation { Title = "Exemple", AudioTracks = ["Français", "Anglais"] };
+
+        //Act
+        var newName = new BuildFileName("{t} ({l[3]}){s', '}").Build(movie);
+
+        //Assert
+        Assert.AreEqual("Exemple (Français, Anglais)", newName);
     }
 }

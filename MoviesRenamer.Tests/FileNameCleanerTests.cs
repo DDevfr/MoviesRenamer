@@ -1,210 +1,195 @@
 using MoviesRenamer.Core;
 
-namespace MoviesRenamer.Tests
+namespace MoviesRenamer.Tests;
+
+[TestClass]
+public class FileNameCleanerTests
 {
-    [TestClass]
-    public class FileNameCleanerTests
+    private readonly FileNameCleaner _fileNameCleaner = new();
+
+    [TestMethod]
+    public void Cleanup_YearInParentheses_ReadsTitleYearAndExtension()
     {
-        readonly FileNameCleaner _fileNameCleaner = new();
+        //Arrange
+        const string fileName = "La maison verte (1985).mkv";
 
-        [TestMethod]
-        public void TitleStandard_HappyPath()
-        {
-            //Arrange
-            const string fileName = "La maison verte (1985).mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("La maison verte", result.Name);
+        Assert.AreEqual(1985, result.Year);
+        Assert.AreEqual(".mkv", result.Extension);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("La maison verte", result.Name);
-            Assert.AreEqual(1985, result.Year);
-            Assert.AreEqual(".mkv", result.Extension);
-        }
+    [TestMethod]
+    public void Cleanup_YearWithoutParentheses_ReadsTitleYearAndExtension()
+    {
+        //Arrange
+        const string fileName = "La maison verte 1985.mkv";
 
-        [TestMethod]
-        public void TitleWithProductDate_HappyPath()
-        {
-            //Arrange
-            const string fileName = "La maison verte 1985.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("La maison verte", result.Name);
+        Assert.AreEqual(1985, result.Year);
+        Assert.AreEqual(".mkv", result.Extension);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("La maison verte", result.Name);
-            Assert.AreEqual(1985, result.Year);
-            Assert.AreEqual(".mkv", result.Extension);
-        }
+    [TestMethod]
+    public void Cleanup_NoYear_ReturnsZeroYear()
+    {
+        //Arrange
+        const string fileName = "La maison verte.mkv";
 
-        [TestMethod]
-        public void TitleWithYearAndProductDate_HappyPath()
-        {
-            //Arrange
-            const string fileName = "Station Nord 1997 (1980).mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("La maison verte", result.Name);
+        Assert.AreEqual(0, result.Year);
+        Assert.AreEqual(".mkv", result.Extension);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Station Nord 1997", result.Name);
-            Assert.AreEqual(1980, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_YearInTitleAndInParentheses_KeepsYearOfTitle()
+    {
+        //Arrange
+        const string fileName = "Station Nord 1997 (1980).mkv";
 
-        [TestMethod]
-        public void TitleWithSuffixeAtRemoved()
-        {
-            //Arrange
-            const string fileName = "Station Nord 1997 (1980) Multi BDRip.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("Station Nord 1997", result.Name);
+        Assert.AreEqual(1980, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Station Nord 1997", result.Name);
-            Assert.AreEqual(1980, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_TextAfterYear_IsRemoved()
+    {
+        //Arrange
+        const string fileName = "Station Nord 1997 (1980) Multi BDRip.mkv";
 
-        [TestMethod]
-        public void TitleWithPrefixAtRemoved()
-        {
-            //Arrange
-            const string fileName = "Station Nord 1997 (1980) BDRip.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("Station Nord 1997", result.Name);
+        Assert.AreEqual(1980, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Station Nord 1997", result.Name);
-            Assert.AreEqual(1980, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_TechnicalSuffixWithoutYear_IsRemoved()
+    {
+        //Arrange
+        const string fileName = "La maison verte Multi BDRip.mkv";
 
-        [TestMethod]
-        public void YearInTitleButWithoutProductYear()
-        {
-            //Arrange
-            const string fileName = "Station Nord 1997 BDRip.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("La maison verte", result.Name);
+        Assert.AreEqual(0, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Station Nord", result.Name);
-            Assert.AreEqual(1997, result.Year);
-            //Assert.AreEqual("Station Nord 1997", result.Name); // Dans le meilleur ds cas le bon chemin serait ici
-            //Assert.AreEqual(0, result.Year); // Dans le meilleur ds cas le bon chemin serait ici
-        }
+    [TestMethod]
+    public void Cleanup_OnlyYearInTitle_IsReadAsProductionYear()
+    {
+        //Arrange
+        // Le titre complet serait « Station Nord 1997 », mais rien ne le distingue d'une année de production
+        const string fileName = "Station Nord 1997 BDRip.mkv";
 
-        [TestMethod]
-        public void TitleWithoutProductDate()
-        {
-            //Arrange
-            const string fileName = "La maison verte.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("Station Nord", result.Name);
+        Assert.AreEqual(1997, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("La maison verte", result.Name);
-            Assert.AreEqual(0, result.Year);
-            Assert.AreEqual(".mkv", result.Extension);
-        }
+    [TestMethod]
+    public void Cleanup_TitleStartingWithYear_IsKept()
+    {
+        //Arrange
+        const string fileName = "2001 l'arrivée de l'automne.mkv";
 
-        [TestMethod]
-        public void TitleStartWithYear()
-        {
-            //Arrange
-            const string fileName = "2001 l'arriv� de l'automne.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("2001 l'arrivée de l'automne", result.Name);
+        Assert.AreEqual(0, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("2001 l'arriv� de l'automne", result.Name);
-            Assert.AreEqual(0, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_TitleThatIsAYearThenYear_ReadsBoth()
+    {
+        //Arrange
+        const string fileName = "1900 (Millenove) 1976 (Paul Martin)[Jean Dupont, Gérard Durand].mkv";
 
-        [TestMethod]
-        public void TitleStartWithYear_2()
-        {
-            //Arrange
-            const string fileName = "1900 (Millenove) 1976 (Paul Martin)[Jean Dupont, G�rard Durand].mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("1900", result.Name);
+        Assert.AreEqual(1976, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("1900", result.Name);
-            Assert.AreEqual(1976, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_TitleThatIsAYearWithoutYear_ReturnsZeroYear()
+    {
+        //Arrange
+        const string fileName = "1900 (Millenove) (Paul Martin)[Jean Dupont, Gérard Durand].mkv";
 
-        [TestMethod]
-        public void TitleStartWithYear_3()
-        {
-            //Arrange
-            const string fileName = "1900 (Millenove) (Paul Martin)[Jean Dupont, G�rard Durand].mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("1900", result.Name);
+        Assert.AreEqual(0, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("1900", result.Name);
-            Assert.AreEqual(0, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_DirectorThenYearInParentheses_RemovesDirector()
+    {
+        //Arrange
+        const string fileName = "Soleil vent et poussière (Martinelli) (1953) test.mkv";
 
-        [TestMethod]
-        public void TitleWithYear_1()
-        {
-            //Arrange
-            const string fileName = "Soleil vent et poussière (Martinelli) (1953) test.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("Soleil vent et poussière", result.Name);
+        Assert.AreEqual(1953, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Soleil vent et poussière", result.Name);
-            Assert.AreEqual(1953, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_DirectorThenYear_RemovesDirector()
+    {
+        //Arrange
+        const string fileName = "Soleil vent et poussière (Martinelli) 1953 test.mkv";
 
-        [TestMethod]
-        public void TitleWithYear_2()
-        {
-            //Arrange
-            const string fileName = "Soleil vent et poussière (Martinelli) 1953 test.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
+        //Assert
+        Assert.AreEqual("Soleil vent et poussière", result.Name);
+        Assert.AreEqual(1953, result.Year);
+    }
 
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Soleil vent et poussière", result.Name);
-            Assert.AreEqual(1953, result.Year);
-        }
+    [TestMethod]
+    public void Cleanup_DirectorAndYearInSameParentheses_RemovesDirector()
+    {
+        //Arrange
+        const string fileName = "Soleil vent et poussière (Martinelli 1953) test.mkv";
 
-        [TestMethod]
-        public void TitleWithYear_3()
-        {
-            //Arrange
-            const string fileName = "Soleil vent et poussière (Martinelli 1953) test.mkv";
+        //Act
+        var result = _fileNameCleaner.Cleanup(fileName);
 
-            //Act
-            var result = _fileNameCleaner.Cleanup(fileName);
-
-            //Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Soleil vent et poussière", result.Name);
-            Assert.AreEqual(1953, result.Year);
-        }
+        //Assert
+        Assert.AreEqual("Soleil vent et poussière", result.Name);
+        Assert.AreEqual(1953, result.Year);
     }
 }

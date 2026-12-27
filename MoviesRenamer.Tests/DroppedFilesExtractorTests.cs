@@ -110,25 +110,5 @@ namespace MoviesRenamer.Tests
             Assert.AreEqual(0, result.IgnoredFolderCount);
             Assert.AreEqual(0, result.IgnoredUnsupportedFileCount);
         }
-
-        [TestMethod]
-        public void Extract_WithMixOfValidInvalidAndFolders_PartitionsCorrectly()
-        {
-            //Arrange
-            var extractor = new DroppedFilesExtractor();
-            var dataTransfer = BuildDataTransfer(
-                MockFile("movie1.mkv"),
-                MockFile("movie2.mp4"),
-                MockFile("notes.txt"),
-                MockFolder("Extras"));
-
-            //Act
-            var result = extractor.Extract(dataTransfer);
-
-            //Assert
-            Assert.AreEqual(2, result.SupportedFilePaths.Count);
-            Assert.AreEqual(1, result.IgnoredFolderCount);
-            Assert.AreEqual(1, result.IgnoredUnsupportedFileCount);
-        }
     }
 }

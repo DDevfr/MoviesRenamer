@@ -458,6 +458,9 @@ namespace MoviesRenamer.Avalonia.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        /// <summary>Signale que les settings enregistrés viennent d'être appliqués, pour l'écran Séries.</summary>
+        public event EventHandler? SettingsApplied;
+
         private void SetBusy(bool busy)
         {
             if (TopLevel != null)
@@ -859,6 +862,7 @@ namespace MoviesRenamer.Avalonia.ViewModels
             RefreshCandidatesCountText();
             foreach (var file in FilesCollection)
                 file.RefreshTexts();
+            SettingsApplied?.Invoke(this, EventArgs.Empty);
         }
 
         public void CloseChildWindows()

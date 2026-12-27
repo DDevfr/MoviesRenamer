@@ -403,4 +403,103 @@
   <data name="OkButton" xml:space="preserve">
     <value>Aceptar</value>
   </data>
+  <data name="MovieModeButton" xml:space="preserve">
+    <value>Películas</value>
+  </data>
+  <data name="MovieModeTip" xml:space="preserve">
+    <value>Renombrar una película</value>
+  </data>
+  <data name="SeriesModeButton" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="SeriesModeTip" xml:space="preserve">
+    <value>Renombrar los episodios de una serie</value>
+  </data>
+  <data name="EpisodesFoundTitle" xml:space="preserve">
+    <value>EPISODIOS ENCONTRADOS</value>
+  </data>
+  <data name="EpisodesFoundCount" xml:space="preserve">
+    <value>{0} de {1} episodio(s) encontrado(s)</value>
+  </data>
+  <data name="ChooseAnotherSeriesButton" xml:space="preserve">
+    <value>Elegir otra serie</value>
+  </data>
+  <data name="SeriesDropHint" xml:space="preserve">
+    <value>Suelte aquí los episodios de una serie o utilice ABRIR</value>
+  </data>
+  <data name="SeriesSplitterTip" xml:space="preserve">
+    <value>Arrastre para ampliar Episodios encontrados o Registro de actividad</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>✗ Error</value>
+  </data>
+  <data name="LogEpisodesRenamed" xml:space="preserve">
+    <value>{0} de {1} archivo(s) renombrado(s)</value>
+  </data>
+  <data name="SeriesFormatLabel" xml:space="preserve">
+    <value>FORMATO DE CAMBIO DE NOMBRE DE LAS SERIES</value>
+  </data>
+  <data name="SeriesFormatHelp" xml:space="preserve">
+    <value>Compone el nombre de cada episodio, solo en modo Series. Tiene sus propios tokens, indicados al final de la página que abre ⓘ. Si está vacío, se utiliza el formato predeterminado.</value>
+  </data>
+  <data name="SeriesTokensTitle" xml:space="preserve">
+    <value>SERIES</value>
+  </data>
+  <data name="TokenSeriesName" xml:space="preserve">
+    <value>Nombre de la serie</value>
+  </data>
+  <data name="TokenSeriesYear" xml:space="preserve">
+    <value>Año de estreno de la serie</value>
+  </data>
+  <data name="TokenSeriesRating" xml:space="preserve">
+    <value>Nota de la serie</value>
+  </data>
+  <data name="TokenSeason" xml:space="preserve">
+    <value>Temporada, con dos cifras</value>
+  </data>
+  <data name="TokenEpisode" xml:space="preserve">
+    <value>Episodio, con dos cifras</value>
+  </data>
+  <data name="TokenEpisodeTitle" xml:space="preserve">
+    <value>Título del episodio</value>
+  </data>
+  <data name="TokenSeriesExampleResult" xml:space="preserve">
+    <value>→ Mi serie (2019)(8.1) - S01E05 - El regreso</value>
+  </data>
+  <data name="FeatureSeries" xml:space="preserve">
+    <value>✓  Cambio de nombre de los episodios de series</value>
+  </data>
+  <data name="ExcludeTip" xml:space="preserve">
+    <value>Excluir del cambio de nombre (el archivo permanece en el disco)</value>
+  </data>
+  <data name="RestoreTip" xml:space="preserve">
+    <value>Restablecer este archivo</value>
+  </data>
+  <data name="EditNameTip" xml:space="preserve">
+    <value>Modificar el nuevo nombre</value>
+  </data>
+  <data name="ConfirmNameTip" xml:space="preserve">
+    <value>Confirmar el nombre (Intro)</value>
+  </data>
+  <data name="CancelNameTip" xml:space="preserve">
+    <value>Cancelar (Esc)</value>
+  </data>
+  <data name="AutomaticNameTip" xml:space="preserve">
+    <value>Volver al nombre automático</value>
+  </data>
+  <data name="ExcludedFromRenaming" xml:space="preserve">
+    <value>Excluido del cambio de nombre</value>
+  </data>
+  <data name="SearchAgainForFile" xml:space="preserve">
+    <value>Haga clic en BUSCAR para encontrar este episodio</value>
+  </data>
+  <data name="InvalidName" xml:space="preserve">
+    <value>Introduzca un nombre</value>
+  </data>
+  <data name="LogAllFilesExcluded" xml:space="preserve">
+    <value>Todos los archivos están excluidos</value>
+  </data>
+  <data name="LogInvalidName" xml:space="preserve">
+    <value>Cambio de nombre detenido: un nombre en curso de modificación está vacío</value>
+  </data>
 </root>

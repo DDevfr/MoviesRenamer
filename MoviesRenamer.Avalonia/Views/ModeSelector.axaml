@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MoviesRenamer.Avalonia.ViewModels"
+             x:Class="MoviesRenamer.Avalonia.Views.ModeSelector"
+             x:DataType="vm:AppModeViewModel">
+
+    <!-- Sélecteur Films | Séries, placé à droite du titre « Fichiers d'origine » des deux écrans -->
+    <UserControl.Styles>
+        <Style Selector="RadioButton.ModeSegment">
+            <Setter Property="Height"                     Value="24" />
+            <Setter Property="MinWidth"                   Value="64" />
+            <Setter Property="Padding"                    Value="12,0" />
+            <Setter Property="BorderThickness"            Value="0" />
+            <Setter Property="CornerRadius"               Value="11" />
+            <Setter Property="FontSize"                   Value="11" />
+            <Setter Property="FontWeight"                 Value="SemiBold" />
+            <Setter Property="Cursor"                     Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment"   Value="Center" />
+        </Style>
+        <Style Selector="RadioButton.ModeSegment /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="RadioButton.ModeSegment:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="RadioButton.ModeSegment:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentGoldBrush}" />
+            <Setter Property="Foreground" Value="#0D0F14" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource SurfaceBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="13"
+            Padding="1"
+            VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="ModeSegment"
+                         Theme="{StaticResource {x:Type ToggleButton}}"
+                         Content="{DynamicResource Txt.MovieModeButton}"
+                         IsChecked="{Binding IsMovieMode}"
+                         ToolTip.Tip="{DynamicResource Txt.MovieModeTip}" />
+            <RadioButton Classes="ModeSegment"
+                         Theme="{StaticResource {x:Type ToggleButton}}"
+                         Content="{DynamicResource Txt.SeriesModeButton}"
+                         IsChecked="{Binding IsSeriesMode}"
+                         ToolTip.Tip="{DynamicResource Txt.SeriesModeTip}" />
+        </StackPanel>
+    </Border>
+</UserControl>

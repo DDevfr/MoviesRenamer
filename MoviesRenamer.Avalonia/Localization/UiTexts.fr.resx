@@ -403,4 +403,103 @@
   <data name="OkButton" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="MovieModeButton" xml:space="preserve">
+    <value>Films</value>
+  </data>
+  <data name="MovieModeTip" xml:space="preserve">
+    <value>Renommer un film</value>
+  </data>
+  <data name="SeriesModeButton" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="SeriesModeTip" xml:space="preserve">
+    <value>Renommer les épisodes d'une série</value>
+  </data>
+  <data name="EpisodesFoundTitle" xml:space="preserve">
+    <value>ÉPISODES TROUVÉS</value>
+  </data>
+  <data name="EpisodesFoundCount" xml:space="preserve">
+    <value>{0} épisode(s) trouvé(s) sur {1}</value>
+  </data>
+  <data name="ChooseAnotherSeriesButton" xml:space="preserve">
+    <value>Choisir une autre série</value>
+  </data>
+  <data name="SeriesDropHint" xml:space="preserve">
+    <value>Déposez ici les épisodes d'une série, ou utilisez OUVRIR</value>
+  </data>
+  <data name="SeriesSplitterTip" xml:space="preserve">
+    <value>Glisser pour agrandir Épisodes trouvés ou Journal d'activité</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>✗ Erreur</value>
+  </data>
+  <data name="LogEpisodesRenamed" xml:space="preserve">
+    <value>{0} fichier(s) renommé(s) sur {1}</value>
+  </data>
+  <data name="SeriesFormatLabel" xml:space="preserve">
+    <value>FORMAT DE RENOMMAGE DES SÉRIES</value>
+  </data>
+  <data name="SeriesFormatHelp" xml:space="preserve">
+    <value>Compose le nom de chaque épisode, en mode Séries uniquement. Il a ses propres tokens, listés à la fin de la page ouverte par ⓘ. S'il est vide, le format par défaut est utilisé.</value>
+  </data>
+  <data name="SeriesTokensTitle" xml:space="preserve">
+    <value>SÉRIES</value>
+  </data>
+  <data name="TokenSeriesName" xml:space="preserve">
+    <value>Nom de la série</value>
+  </data>
+  <data name="TokenSeriesYear" xml:space="preserve">
+    <value>Année de première diffusion de la série</value>
+  </data>
+  <data name="TokenSeriesRating" xml:space="preserve">
+    <value>Note de la série</value>
+  </data>
+  <data name="TokenSeason" xml:space="preserve">
+    <value>Saison, sur deux chiffres</value>
+  </data>
+  <data name="TokenEpisode" xml:space="preserve">
+    <value>Épisode, sur deux chiffres</value>
+  </data>
+  <data name="TokenEpisodeTitle" xml:space="preserve">
+    <value>Titre de l'épisode</value>
+  </data>
+  <data name="TokenSeriesExampleResult" xml:space="preserve">
+    <value>→ Ma Série (2019)(8.1) - S01E05 - Le Retour</value>
+  </data>
+  <data name="FeatureSeries" xml:space="preserve">
+    <value>✓  Renommage des épisodes de séries</value>
+  </data>
+  <data name="ExcludeTip" xml:space="preserve">
+    <value>Exclure du renommage (le fichier reste sur le disque)</value>
+  </data>
+  <data name="RestoreTip" xml:space="preserve">
+    <value>Rétablir ce fichier</value>
+  </data>
+  <data name="EditNameTip" xml:space="preserve">
+    <value>Modifier le nouveau nom</value>
+  </data>
+  <data name="ConfirmNameTip" xml:space="preserve">
+    <value>Valider le nom (Entrée)</value>
+  </data>
+  <data name="CancelNameTip" xml:space="preserve">
+    <value>Annuler (Échap)</value>
+  </data>
+  <data name="AutomaticNameTip" xml:space="preserve">
+    <value>Revenir au nom automatique</value>
+  </data>
+  <data name="ExcludedFromRenaming" xml:space="preserve">
+    <value>Exclu du renommage</value>
+  </data>
+  <data name="SearchAgainForFile" xml:space="preserve">
+    <value>Cliquez sur RECHERCHER pour trouver cet épisode</value>
+  </data>
+  <data name="InvalidName" xml:space="preserve">
+    <value>Saisissez un nom</value>
+  </data>
+  <data name="LogAllFilesExcluded" xml:space="preserve">
+    <value>Tous les fichiers sont exclus</value>
+  </data>
+  <data name="LogInvalidName" xml:space="preserve">
+    <value>Renommage arrêté : un nom en cours de modification est vide</value>
+  </data>
 </root>

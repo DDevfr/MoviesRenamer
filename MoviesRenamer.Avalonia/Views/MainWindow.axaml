@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MoviesRenamer.Avalonia.ViewModels"
+        xmlns:views="using:MoviesRenamer.Avalonia.Views"
         x:Class="MoviesRenamer.Avalonia.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Movies Renamer"
@@ -43,8 +44,10 @@
                                Foreground="{DynamicResource TextMutedBrush}" />
                 </StackPanel>
 
-                <!-- Boutons action -->
-                <StackPanel Grid.Column="2"
+                <!-- Boutons action : Open, Search, Rename et Clear agissent sur le mode affiché -->
+                <StackPanel x:Name="ActionBar"
+                            x:DataType="vm:AppModeViewModel"
+                            Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Spacing="10">
@@ -66,11 +69,11 @@
                             ToolTip.Tip="{DynamicResource Txt.ClearTip}" />
                     <Button Classes="CinemaButton Teal"
                             Content="{DynamicResource Txt.SettingsButton}"
-                            Command="{Binding SettingsCommand}"
+                            Command="{Binding Movies.SettingsCommand}"
                             ToolTip.Tip="{DynamicResource Txt.SettingsTip}" />
                     <Button Classes="CinemaButton Purple"
                             Content="{DynamicResource Txt.VersionButton}"
-                            Command="{Binding VersionCommand}"
+                            Command="{Binding Movies.VersionCommand}"
                             ToolTip.Tip="{DynamicResource Txt.VersionTip}" />
                 </StackPanel>
             </Grid>
@@ -79,7 +82,8 @@
         <!-- ══════════════════════════════════════════════════════
              ROW 1 — ORIGINAL FILES
         ══════════════════════════════════════════════════════ -->
-        <Border Grid.Row="1"
+        <Border x:Name="MovieFilesPanel"
+                Grid.Row="1"
                 Margin="20,16,20,8"
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource SurfaceBorderBrush}"
@@ -106,6 +110,7 @@
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="3" Height="16" CornerRadius="2" Background="#F5A623" />
                             <TextBlock Classes="SectionLabel" Text="{DynamicResource Txt.OriginalFilesTitle}" />
+                            <views:ModeSelector x:Name="MovieModeSelector" Margin="6,0,0,0" />
                         </StackPanel>
 
                         <TextBlock Grid.Column="1"
@@ -168,7 +173,7 @@
              Ligne du milieu : barre de redimensionnement (GridSplitter),
              qui écrit les nouvelles hauteurs dans la ViewModel (TwoWay).
         ══════════════════════════════════════════════════════ -->
-        <Grid Grid.Row="2">
+        <Grid x:Name="MovieMatchPanel" Grid.Row="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="{Binding MovieMatchRowHeight, Mode=TwoWay}" />
                 <RowDefinition Height="Auto" />
@@ -399,5 +404,16 @@
         </Border>
 
         </Grid>
+
+        <!-- ══════════════════════════════════════════════════════
+             ROWS 1-2 — ÉCRAN SÉRIES, créé au premier passage en mode
+             Séries (MainWindow.axaml.cs) ; il remplace alors l'écran Films.
+        ══════════════════════════════════════════════════════ -->
+        <ContentControl x:Name="SeriesHost"
+                        Grid.Row="1"
+                        Grid.RowSpan="2"
+                        IsVisible="False"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
     </Grid>
 </Window>

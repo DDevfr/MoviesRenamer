@@ -279,6 +279,58 @@
                     </Border>
                 </StackPanel>
 
+                <!-- Format de renommage des séries + Tester -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Txt.SeriesFormatLabel}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox x:Name="SeriesFormatBox"
+                                 Grid.Column="0"
+                                 Background="{DynamicResource SurfaceBrush}"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                 BorderThickness="1"
+                                 CornerRadius="6"
+                                 Padding="10,8"
+                                 FontFamily="Courier New,monospace"
+                                 FontSize="12" />
+                        <Button Grid.Column="1"
+                                Content="{DynamicResource Txt.TestButton}"
+                                Classes="CinemaButton Teal"
+                                Height="38"
+                                MinWidth="90"
+                                Click="OnTestSeriesFormatClick" />
+                    </Grid>
+                    <!-- Résultat OK (masqué par défaut) -->
+                    <Border x:Name="SeriesTestOutputBorder"
+                            IsVisible="False"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8">
+                        <TextBlock x:Name="SeriesTestOutputText"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentGreenBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                    <!-- Avertissement / Erreur (masqué par défaut) -->
+                    <Border x:Name="SeriesTestErrorBorder"
+                            IsVisible="False"
+                            BorderBrush="{DynamicResource AccentRedBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8">
+                        <TextBlock x:Name="SeriesTestErrorText"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentRedBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+
             </StackPanel>
             </ScrollViewer>
 
@@ -386,6 +438,18 @@
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource AccentBlueBrush}" />
                             <TextBlock Text="{DynamicResource Txt.RenameFormatHelp}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Format des séries -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{DynamicResource Txt.SeriesFormatLabel}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBlueBrush}" />
+                            <TextBlock Text="{DynamicResource Txt.SeriesFormatHelp}"
                                        FontSize="11"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        TextWrapping="Wrap" />
@@ -551,6 +615,49 @@
                                    Foreground="{DynamicResource AccentGoldBrush}"
                                    TextWrapping="Wrap" />
                         <TextBlock Text="{DynamicResource Txt.TokenExampleResult}"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" />
+
+                        <!-- Séries -->
+                        <TextBlock Text="{DynamicResource Txt.SeriesTokensTitle}"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{sn}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenSeriesName}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{y}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenSeriesYear}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{r:n.n}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenSeriesRating}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{sa}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenSeason}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{ep}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenEpisode}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="88,*">
+                                <TextBlock Grid.Column="0" Text="{}{te}" FontFamily="Courier New,monospace" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Txt.TokenEpisodeTitle}" FontSize="11" Foreground="{DynamicResource TextCodeBrush}" TextWrapping="Wrap" />
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Text="{}{sn} ({y})({r:n.n}) - S{sa}E{ep} - {te}"
+                                   FontFamily="Courier New,monospace"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource AccentGoldBrush}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource Txt.TokenSeriesExampleResult}"
                                    FontFamily="Courier New,monospace"
                                    FontSize="10"
                                    Foreground="{DynamicResource TextSecondaryBrush}"

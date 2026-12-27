@@ -11,7 +11,9 @@ namespace MoviesRenamer.Avalonia.Views
     public partial class MainWindow : Window
     {
         private readonly MainViewModel _viewModel;
+        private readonly AppModeViewModel _modeViewModel;
         private readonly IDroppedFilesExtractor _droppedFilesExtractor = new DroppedFilesExtractor();
+        private SeriesView? _seriesView;
 
         public MainWindow() : this(null)
         {
@@ -26,6 +28,21 @@ namespace MoviesRenamer.Avalonia.Views
             _viewModel.LogTextBlock = LogSelectableText;
             DataContext = _viewModel;
 
+            _modeViewModel = CreateModeViewModel();
+            ActionBar.DataContext = _modeViewModel;
+            MovieModeSelector.DataContext = _modeViewModel;
+            _modeViewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AppModeViewModel.IsSeriesMode))
+                    ShowCurrentMode();
+            };
+            _modeViewModel.Series.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(SeriesViewModel.IsBusy))
+                    Cursor = _modeViewModel.Series.IsBusy ? new Cursor(StandardCursorType.Wait) : Cursor.Default;
+            };
+            ShowCurrentMode();
+
             Closing += (_, _) =>
             {
                 _viewModel.SavePanelSplit();
@@ -35,6 +52,37 @@ namespace MoviesRenamer.Avalonia.Views
             Title = ApplicationInfo.GetWindowTitle();
 
             SetWindowIcon();
+        }
+
+        private AppModeViewModel CreateModeViewModel()
+        {
+            var logger = new ObservableCollectionLogger(_viewModel.LogsCollection);
+            var series = new SeriesViewModel(
+                logger,
+                () => SeriesSearchServiceFactory.Create(logger),
+                new EpisodeRenamer(logger),
+                new VideoFilePicker(this),
+                _viewModel.IsActivityLogPanelExpanded);
+
+            return new AppModeViewModel(_viewModel, series, new SettingsAppModeStore(() => SettingsManager.DefaultPath));
+        }
+
+        /// <summary>
+        /// Affiche l'écran Films ou Séries. Celui des séries n'est créé qu'au premier passage dans ce mode.
+        /// </summary>
+        private void ShowCurrentMode()
+        {
+            var isSeriesMode = _modeViewModel.IsSeriesMode;
+            if (isSeriesMode && _seriesView == null)
+            {
+                _seriesView = new SeriesView { DataContext = _modeViewModel };
+                SeriesHost.Content = _seriesView;
+            }
+
+            MovieFilesPanel.IsVisible = !isSeriesMode;
+            MovieMatchPanel.IsVisible = !isSeriesMode;
+            SeriesHost.IsVisible = isSeriesMode;
+            _viewModel.LogTextBlock = isSeriesMode ? _seriesView!.LogTextBlock : LogSelectableText;
         }
 
         /// <summary>
