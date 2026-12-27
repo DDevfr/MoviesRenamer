@@ -57,6 +57,16 @@ Utilitaire de renommage de fichiers vidéo multi-plateforme avec une interface A
 
 Utilitaire de renommage de fichiers vidéo multi-plateforme. L'utilisateur sélectionne des fichiers vidéo, l'application interroge une API de métadonnées (TMDB ou OMDb), propose un film candidat (avec possibilité d'en choisir un autre dans la liste des résultats), extrait les informations du fichier média (codec, résolution, pistes audio), puis construit un nouveau nom de fichier selon un format personnalisable.
 
+**Mode Films** — le film trouvé, le nouveau nom proposé et le journal :
+
+![Écran Films : film trouvé et nouveau nom proposé](screenshots/movies-fr.png)
+
+**Mode Séries** — chaque fichier en face de son épisode :
+
+![Écran Séries : fichiers à gauche, épisodes trouvés à droite](screenshots/series-fr.png)
+
+*Films, séries et noms de ces captures sont inventés.*
+
 - **Interface multilingue** : français, anglais ou espagnol, selon la langue du système (anglais si elle n'est pas disponible) ou au choix dans les Paramètres, sans redémarrage ; le journal suit, les noms de fichiers ne changent pas — voir [Langue de l'interface](#langue-de-linterface)
 - **Double source** : TMDB (The Movie Database) ou OMDb (Open Movie Database — données IMDB), sélectionnable dans les Paramètres sans redémarrage
 - **Langue des titres** : français, anglais, espagnol, italien ou allemand, au choix dans les Paramètres ; s'applique aussi aux genres et aux noms des réalisateurs et acteurs (TMDB uniquement) — voir [Interface IMovieApi](#interface-imovieapi)
@@ -381,6 +391,7 @@ MoviesRenamer.sln
 │   ├── TrackLanguageConflictResolverTests.cs # Règle de départage Title / Language
 │   ├── CopiedTrackTitleDetectorTests.cs # Détection des Title recopiés
 │   ├── UnreliableTrackLanguageDetectorTests.cs # Détection des Language recopiés ou croisés
+│   ├── BuildFileNameTests.cs        # Tokens des films, listes et séparateurs, valeurs absentes
 │   ├── FileRenamerTests.cs
 │   ├── DroppedFilesExtractorTests.cs# Partitionnement des éléments déposés (fichiers vidéo / dossiers / extensions non supportées)
 │   ├── MainViewModelTests.cs        # AddFiles / OnFilesDropped / dossier commun / hauteur des panneaux (classe [DoNotParallelize])
@@ -415,6 +426,7 @@ MoviesRenamer.sln
 │   ├── MSTestSettings.cs            # Parallélisation au niveau méthode
 │   ├── AppSettings.json             # Configuration de test (provider OMDB + clé factice), ciblée par SettingsManager.PathOverride
 │   └── TestData/Tmdb/               # Réponses TMDB enregistrées (Inception : recherche + fiche avec crédits), lues par TmdbJsonDeserializationTests
+├── screenshots/                     # Captures d'écran des README, en français (-fr) et en anglais (-en)
 ├── LICENSE                          # Licence GPL-3.0
 ├── publish-windows.sh               # Publication autonome win-x64 (zip + .sha256)
 └── publish-linux.sh                 # Publication autonome linux-x64 (tar.gz + .sha256, libmediainfo embarquée)
@@ -1080,6 +1092,7 @@ Tests MSTest dans :
 - `TrackLanguageConflictResolverTests.cs` — départage `Title` / `Language/String` et famille Français / Québécois
 - `CopiedTrackTitleDetectorTests.cs` — `Title` recopié sur des pistes de langues différentes ; une piste sans `Language/String` garde son `Title`
 - `UnreliableTrackLanguageDetectorTests.cs` — `Language/String` recopié ou croisé entre pistes
+- `BuildFileNameTests.cs` — nom d'un film : chaque token, note arrondie, nombre d'éléments et séparateurs des listes, valeurs absentes, tokens inconnus, format lu dans la configuration
 - `FileRenamerTests.cs` — renommage physique, sanitation des caractères interdits Windows, erreur si le fichier n'existe plus
 - `DroppedFilesExtractorTests.cs` — partitionnement des éléments glissés-déposés (fichiers vidéo valides / dossiers / extensions non supportées), casse d'extension insensible
 - `MainViewModelTests.cs` — `AddFiles` (remplacement de liste, dossier commun), `OnFilesDropped` (liste laissée intacte si aucun fichier valide, logs des ignorés) et hauteur des panneaux (proportion chargée, setter `Star`, carte repliée, `ResetPanelSplit`, `SavePanelSplit`, avec un `IPanelSplitStore` mocké) ; classe `[DoNotParallelize]` car chaque test instancie un vrai `MainViewModel` dont le logger passe par `Dispatcher.UIThread`
@@ -1209,6 +1222,8 @@ dotnet build MoviesRenamer.Avalonia
 | Mode Séries : exclure un fichier, modifier un nom (2026-12-23) | Un nom proposé qui ne convenait pas ne pouvait être ni corrigé ni écarté : **Renommer** traitait toute la liste. Chaque ligne a maintenant ses boutons pour exclure le fichier (ligne grisée, rétablissable) et pour saisir son nom (`EpisodeMatch.IsExcluded`, `TryUseManualName`). Chaque ligne est reliée à son résultat et non plus à sa position dans la liste, pour qu'une exclusion ne décale pas les noms. Voir [Mode Séries](#mode-séries) |
 | Revue de la documentation (2026-12-26) | Relecture des deux README face au code, avec exécution des exemples publiés. Corrections : ordre de tri des épisodes, recherche des séries, dossier de départ d'**Ouvrir** en mode Séries, moment où s'applique le format des séries, lecteurs de `SettingsManager.DefaultPath`, écriture d'une note ronde par `{r}` (`8.0`, et non `8`). Aucun changement de code |
 | Révision des tests unitaires (2026-12-26) | Certains tests enchaînaient plusieurs actions, d'autres vérifiaient deux fois la même règle, et quelques-uns ne prouvaient pas ce que leur nom annonçait (suffixes techniques, tri par épisode). Un test vérifie maintenant une action et un comportement : 275 méthodes et 498 cas, contre 213 et 416. Contrôle fait en cassant volontairement 184 règles du code dans une copie : la nouvelle suite en détecte 178, l'ancienne 172, sans en perdre aucune. Fix : la suite plantait parfois, car plusieurs tests ouvraient des fichiers avec MediaInfo en parallèle ; ils passent maintenant l'un après l'autre. Aucun changement dans l'application |
+| Tests de `BuildFileName` (2026-12-27) | La classe qui construit le nom final des films n'avait qu'un test indirect. Nouvelle classe `BuildFileNameTests` (15 méthodes, 42 cas) : tokens, note, listes et séparateurs, valeurs absentes, format de la configuration. Aucun changement dans l'application |
+| Captures d'écran (2026-12-27) | Les README décrivaient l'application sans la montrer. Ajout d'une capture de l'écran Films et d'une de l'écran Séries, en français dans `README.fr.md` et en anglais dans `README.md`, avec un film et une série inventés (dossier `screenshots/`). Aucun changement dans l'application |
 
 ---
 

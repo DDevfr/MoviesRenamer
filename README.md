@@ -57,6 +57,16 @@ Cross-platform video file renaming tool with a single Avalonia user interface fo
 
 Cross-platform video file renaming tool. The user selects video files, the application queries a metadata API (TMDB or OMDb), suggests a movie candidate (another one can be picked from the result list), extracts information from the media file (codec, resolution, audio tracks), then builds a new file name from a customizable format.
 
+**Movies mode** — the movie found, the proposed new name and the log:
+
+![Movies screen: movie match and proposed new name](screenshots/movies-en.png)
+
+**Series mode** — each file next to its episode:
+
+![Series screen: files on the left, episodes found on the right](screenshots/series-en.png)
+
+*The movies, series and names in these screenshots are made up.*
+
 - **Multilingual interface**: French, English or Spanish, following the system language (English if it is not available) or chosen in Settings, without restarting; the log follows, file names do not change — see [Interface language](#interface-language)
 - **Two metadata sources**: TMDB (The Movie Database) or OMDb (Open Movie Database — IMDB data), selectable in Settings without restarting
 - **Title language**: French, English, Spanish, Italian or German, chosen in Settings; also applies to genres and to director and actor names (TMDB only) — see [IMovieApi interface](#imovieapi-interface)
@@ -381,6 +391,7 @@ MoviesRenamer.sln
 │   ├── TrackLanguageConflictResolverTests.cs # Title / Language settling rule
 │   ├── CopiedTrackTitleDetectorTests.cs # Detection of copied Titles
 │   ├── UnreliableTrackLanguageDetectorTests.cs # Detection of copied or crossed Languages
+│   ├── BuildFileNameTests.cs        # Movie tokens, lists and separators, missing values
 │   ├── FileRenamerTests.cs
 │   ├── DroppedFilesExtractorTests.cs# Partitioning of dropped items (video files / folders / unsupported extensions)
 │   ├── MainViewModelTests.cs        # AddFiles / OnFilesDropped / common folder / panel heights ([DoNotParallelize] class)
@@ -415,6 +426,7 @@ MoviesRenamer.sln
 │   ├── MSTestSettings.cs            # Method-level parallelization
 │   ├── AppSettings.json             # Test configuration (OMDB provider + dummy key), targeted by SettingsManager.PathOverride
 │   └── TestData/Tmdb/               # Recorded TMDB responses (Inception: search + movie details with credits), read by TmdbJsonDeserializationTests
+├── screenshots/                     # Screenshots of the READMEs, in French (-fr) and English (-en)
 ├── LICENSE                          # GPL-3.0 license
 ├── publish-windows.sh               # Standalone win-x64 publishing (zip + .sha256)
 └── publish-linux.sh                 # Standalone linux-x64 publishing (tar.gz + .sha256, embedded libmediainfo)
@@ -1080,6 +1092,7 @@ MSTest tests in:
 - `TrackLanguageConflictResolverTests.cs` — settling between `Title` and `Language/String`, French / Québécois family
 - `CopiedTrackTitleDetectorTests.cs` — `Title` copied onto tracks of different languages; a track without `Language/String` keeps its `Title`
 - `UnreliableTrackLanguageDetectorTests.cs` — `Language/String` copied or crossed between tracks
+- `BuildFileNameTests.cs` — name of a movie: each token, rounded rating, number of items and separators of the lists, missing values, unknown tokens, format read from the configuration
 - `FileRenamerTests.cs` — physical rename, sanitization of characters forbidden on Windows, error if the file no longer exists
 - `DroppedFilesExtractorTests.cs` — partitioning of dragged-and-dropped items (valid video files / folders / unsupported extensions), case-insensitive extension
 - `MainViewModelTests.cs` — `AddFiles` (list replacement, common folder), `OnFilesDropped` (list left untouched if no valid file, logs of ignored items) and panel heights (loaded proportion, `Star` setter, collapsed card, `ResetPanelSplit`, `SavePanelSplit`, with a mocked `IPanelSplitStore`); `[DoNotParallelize]` class because each test creates a real `MainViewModel` whose logger goes through `Dispatcher.UIThread`
@@ -1209,6 +1222,8 @@ dotnet build MoviesRenamer.Avalonia
 | Series mode: exclude a file, edit a name (2026-12-23) | A suggested name that was not right could be neither corrected nor set aside: **Rename** processed the whole list. Each row now has buttons to exclude the file (grayed-out row, can be restored) and to type its name (`EpisodeMatch.IsExcluded`, `TryUseManualName`). Each row is linked to its result instead of its position in the list, so that an exclusion does not shift the names. See [Series mode](#series-mode) |
 | Documentation review (2026-12-26) | Review of both READMEs against the code, running the published examples. Fixes: episode sort order, series lookup, starting folder of **Open** in Series mode, when the series format takes effect, readers of `SettingsManager.DefaultPath`, how `{r}` writes a whole rating (`8.0`, not `8`). No code change |
 | Unit test review (2026-12-26) | Some tests chained several actions, others checked the same rule twice, and a few did not prove what their name claimed (technical suffixes, sorting by episode). A test now checks one action and one behavior: 275 methods and 498 cases, up from 213 and 416. Verified by deliberately breaking 184 rules of the code in a copy: the new suite detects 178 of them, the old one 172, with none lost. Fix: the suite sometimes crashed, because several tests opened files with MediaInfo in parallel; they now run one after the other. No change in the application |
+| `BuildFileName` tests (2026-12-27) | The class that builds the final name of movies only had one indirect test. New `BuildFileNameTests` class (15 methods, 42 cases): tokens, rating, lists and separators, missing values, format from the configuration. No change in the application |
+| Screenshots (2026-12-27) | The READMEs described the application without showing it. Added one screenshot of the Movies screen and one of the Series screen, in French in `README.fr.md` and in English in `README.md`, with a made-up movie and series (`screenshots/` folder). No change in the application |
 
 ---
 
