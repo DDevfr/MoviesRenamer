@@ -2,7 +2,7 @@
 
 **English** | [Français](README.fr.md)
 
-Cross-platform video file renaming tool with a single Avalonia user interface for Windows and Linux.
+Cross-platform video file renaming tool for movies and TV series with a single Avalonia user interface for Windows and Linux.
 
 ## Table of contents
 

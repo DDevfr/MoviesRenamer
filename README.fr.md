@@ -2,7 +2,7 @@
 
 [English](README.md) | **Français**
 
-Utilitaire de renommage de fichiers vidéo multi-plateforme avec une interface Avalonia unique pour Windows et Linux.
+Utilitaire de renommage de fichiers vidéo pour films et séries multi-plateforme avec une interface Avalonia unique pour Windows et Linux.
 
 ## Sommaire
 
