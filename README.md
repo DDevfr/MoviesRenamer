@@ -2,7 +2,7 @@
 
 **English** | [Français](README.fr.md)
 
-Cross-platform video file renaming tool for movies and TV series with a single Avalonia user interface for Windows and Linux.
+MoviesRenamer is a free, open-source movie and TV series file renamer for Windows and Linux. It renames your video files using TMDB or OMDb metadata.
 
 ## Table of contents
 

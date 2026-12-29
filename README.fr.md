@@ -2,7 +2,7 @@
 
 [English](README.md) | **Français**
 
-Utilitaire de renommage de fichiers vidéo pour films et séries multi-plateforme avec une interface Avalonia unique pour Windows et Linux.
+MoviesRenamer est un logiciel gratuit et open source pour renommer ses films et séries sous Windows et Linux, à partir des données TMDB ou OMDb.
 
 ## Sommaire
 
